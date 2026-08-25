@@ -13,32 +13,32 @@ include 'resources/db_config.php';
 
 // Fetch the instance ID from the URL
 if (isset($_GET['id'])) {
-    $instance_id = $_GET['id'];
+    $event_id = $_GET['id'];
 
     $instance_query = "SELECT 
-        qi.instance_ref, 
+        qi.event_description, 
         qi.quot_id, 
-        qi.cust_id, 
+        qi.customer_id, 
         qi.ven_id, 
         qp.start_date, 
         qp.course_id,
         GROUP_CONCAT(DISTINCT qp.full_name SEPARATOR ', ') AS participant_names,
         GROUP_CONCAT(DISTINCT i.full_name SEPARATOR ' || ') AS instructor_names,
         GROUP_CONCAT(DISTINCT i.inst_id) AS instructor_ids
-    FROM quotation_instances qi
-    LEFT JOIN quotation_participants qp ON qi.instance_id = qp.instance_id
-    LEFT JOIN quotation_instructors qi_inst ON qi.instance_id = qi_inst.instance_id
+    FROM training_event qi
+    LEFT JOIN participants qp ON qi.event_id = qp.event_id
+    LEFT JOIN instructors_event qi_inst ON qi.event_id = qi_inst.event_id
     LEFT JOIN instructors i ON qi_inst.instructor_id = i.inst_id
-    WHERE qi.instance_id = ?
-    GROUP BY qi.instance_id";
+    WHERE qi.event_id = ?
+    GROUP BY qi.event_id";
 
     $stmt = $conn->prepare($instance_query);
-    $stmt->bind_param("i", $instance_id);
+    $stmt->bind_param("i", $event_id);
     $stmt->execute();
     $instance_result = $stmt->get_result();
 
     if ($instance_result->num_rows == 0) {
-        echo "<script>alert('Instance not found.'); window.location.href = 'view_instance.php';</script>";
+        echo "<script>alert('Instance not found.'); window.location.href = 'groups.php';</script>";
         exit();
     }
 
@@ -46,7 +46,7 @@ if (isset($_GET['id'])) {
     $participant_names = $instance['participant_names'] ?? '';
     $course_id = $instance['course_id'] ?? null;
 } else {
-    echo "<script>alert('No instance ID provided.'); window.location.href = 'view_instance.php';</script>";
+    echo "<script>alert('No instance ID provided.'); window.location.href = 'groups.php';</script>";
     exit();
 }
 
@@ -66,8 +66,8 @@ $venue_result = $conn->query($venue_query);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $quot_id = $_POST['quot_id'];
-    $customer = $_POST['cust_id'];
-    $instance_ref = $_POST['instance_ref'];
+    $customer = $_POST['customer_id'];
+    $event_description = $_POST['event_description'];
     $participant_names_raw = $_POST['participant_names'];
     $names = explode(',', $participant_names_raw);
     $instructor_ids = $_POST['instructor_ids'] ?? [];
@@ -75,23 +75,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $start_date = $_POST['start_date'];
     $course_id = $_POST['course_id'];
 
-    $update_stmt = $conn->prepare("UPDATE quotation_instances 
-        SET quot_id = ?, cust_id = ?, instance_ref = ?, ven_id = ? 
-        WHERE instance_id = ?");
-    $update_stmt->bind_param("iissi", $quot_id, $customer, $instance_ref, $ven_id, $instance_id);
+    $update_stmt = $conn->prepare("UPDATE training_event 
+        SET quot_id = ?, customer_id = ?, event_description = ?, ven_id = ? 
+        WHERE event_id = ?");
+    $update_stmt->bind_param("iissi", $quot_id, $customer, $event_description, $ven_id, $event_id);
 
-    $conn->query("DELETE FROM quotation_instructors WHERE instance_id = $instance_id");
+    $conn->query("DELETE FROM instructors_event WHERE event_id = $event_id");
     foreach ($instructor_ids as $inst_id) {
-        $stmt_inst = $conn->prepare("INSERT INTO quotation_instructors (instance_id, instructor_id) VALUES (?, ?)");
-        $stmt_inst->bind_param("ii", $instance_id, $inst_id);
+        $stmt_inst = $conn->prepare("INSERT INTO instructors_event (event_id, instructor_id) VALUES (?, ?)");
+        $stmt_inst->bind_param("ii", $event_id, $inst_id);
         $stmt_inst->execute();
     }
 
     if ($update_stmt->execute()) {
-        $conn->query("DELETE FROM quotation_participants WHERE instance_id = $instance_id");
+        $conn->query("DELETE FROM participants WHERE event_id = $event_id");
 
         if (isset($_POST['participants']) && is_array($_POST['participants'])) {
-            $conn->query("DELETE FROM quotation_participants WHERE instance_id = $instance_id");
+            $conn->query("DELETE FROM participants WHERE event_id = $event_id");
 
             foreach ($_POST['participants'] as $p) {
                 $name = trim($p['full_name']);
@@ -99,18 +99,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $payroll = trim($p['payroll_no'] ?? '');
 
                 if (!empty($name)) {
-                    $stmt_participant = $conn->prepare("INSERT INTO quotation_participants 
-                        (instance_id, full_name, full_name_a, payroll_no, start_date, course_id, cust_id) 
+                    $stmt_participant = $conn->prepare("INSERT INTO participants 
+                        (event_id, full_name, full_name_a, payroll_no, start_date, course_id, customer_id) 
                         VALUES (?, ?, ?, ?, ?, ?, ?)");
-                    $stmt_participant->bind_param("issssii", $instance_id, $name, $name_a, $payroll, $start_date, $course_id, $customer);
+                    $stmt_participant->bind_param("issssii", $event_id, $name, $name_a, $payroll, $start_date, $course_id, $customer);
                     $stmt_participant->execute();
                 }
             }
         }
 
-        echo "<script>alert('Quotation Instance updated successfully'); window.location.href='view_instance.php';</script>";
+        echo "<script>alert('Quotation Instance updated successfully'); window.location.href='groups.php';</script>";
     } else {
-        echo "<script>alert('Error updating Quotation Instance'); window.location.href='edit_instance.php?id=$instance_id';</script>";
+        echo "<script>alert('Error updating Quotation Instance'); window.location.href='edit_instance.php?id=$event_id';</script>";
     }
 }
 ?>
@@ -206,7 +206,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </div>
 
     <div class="about_title" style="margin: 1rem 25% 1rem 25%;">
-        <h3>Edit GROUP [# <?php echo $instance_id; ?>] <i class="fa-solid fa-users fa-2xl"></i></h3>
+        <h3>Edit GROUP [# <?php echo $event_id; ?>] <i class="fa-solid fa-users fa-2xl"></i></h3>
     </div>
 
     <form method="POST">
@@ -224,10 +224,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         <div class="input-group">
             <label>Customer Name:</label>
-            <select name="cust_id" required>
+            <select name="customer_id" required>
                 <option value=""></option>
                 <?php while ($row = mysqli_fetch_array($customer_result)) { ?>
-                    <option value="<?php echo $row['cust_id']; ?>" <?php echo ($row['cust_id'] == $instance['cust_id']) ? 'selected' : ''; ?>>
+                    <option value="<?php echo $row['customer_id']; ?>" <?php echo ($row['customer_id'] == $instance['customer_id']) ? 'selected' : ''; ?>>
                         <?php echo strtoupper($row['cust_name']); ?>
                     </option>
                 <?php } ?>
@@ -283,8 +283,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
 
         <div class="input-group">
-            <label for="instance_ref">GROUP Description:</label>
-            <input type="text" name="instance_ref" id="instance_ref" value="<?php echo htmlspecialchars($instance['instance_ref']); ?>" required>
+            <label for="event_description">GROUP Description:</label>
+            <input type="text" name="event_description" id="event_description" value="<?php echo htmlspecialchars($instance['event_description']); ?>" required>
         </div>
 
         <div class="input-group">
@@ -292,9 +292,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             <?php
             //Replaced textarea with this loop to allow editing multiple participants
-            $participant_query = "SELECT * FROM quotation_participants WHERE instance_id = ?";
+            $participant_query = "SELECT * FROM participants WHERE event_id = ?";
             $stmt_p = $conn->prepare($participant_query);
-            $stmt_p->bind_param("i", $instance_id);
+            $stmt_p->bind_param("i", $event_id);
             $stmt_p->execute();
             $participant_result = $stmt_p->get_result();
             ?>
@@ -326,7 +326,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         <br>
         <button type="submit" class="btn btn-primary">Update GROUP</button>
-        <a href="view_instance.php" class="btn btn-secondary">Cancel Editing</a>
+        <a href="groups.php" class="btn btn-secondary">Cancel Editing</a>
     </form>
 
     <script>

@@ -19,7 +19,7 @@ include 'resources/header.php';
 
 // find the total number of participants
 // Fetch the total number of participants
-$count_query = "SELECT COUNT(part_id) AS total_participants FROM quotation_participants";
+$count_query = "SELECT COUNT(part_id) AS total_participants FROM participants";
 $count_result = $conn->query($count_query);
 $total_participants = $count_result->fetch_assoc()['total_participants'];
 
@@ -31,9 +31,9 @@ $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 
 $query = "
     SELECT qp.*, c.course_title, cu.cust_code 
-    FROM quotation_participants qp
+    FROM participants qp
     JOIN courses c ON qp.course_id = c.course_id
-    JOIN customers cu ON qp.cust_id = cu.cust_id
+    JOIN customers cu ON qp.customer_id = cu.customer_id
 ";
 if ($search !== '') {
     $escaped = $conn->real_escape_string($search);
@@ -43,7 +43,7 @@ if ($search !== '') {
         LOWER(qp.payroll_no) LIKE LOWER('%$escaped%') OR 
         LOWER(c.course_title) LIKE LOWER('%$escaped%')";
 }
-$query .= " ORDER BY qp.instance_id DESC LIMIT 500";
+$query .= " ORDER BY qp.event_id DESC LIMIT 500";
 
 $result = $conn->query($query);
 
@@ -52,9 +52,9 @@ $edit_participant = null;
 if ($edit_part_id) {
     $edit_query = "
         SELECT qp.*, c.course_title, cu.cust_code 
-        FROM quotation_participants qp
+        FROM participants qp
         JOIN courses c ON qp.course_id = c.course_id
-        JOIN customers cu ON qp.cust_id = cu.cust_id
+        JOIN customers cu ON qp.customer_id = cu.customer_id
         WHERE qp.part_id = ?
     ";
     $stmt = $conn->prepare($edit_query);
@@ -74,11 +74,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $mobile = $_POST['mobile'];
 
     // Update query for the participant
-    $stmt = $conn->prepare("UPDATE quotation_participants SET full_name = ?, full_name_a = ?, payroll_no = ?, start_date = ?, mobile = ? WHERE part_id = ?");
+    $stmt = $conn->prepare("UPDATE participants SET full_name = ?, full_name_a = ?, payroll_no = ?, start_date = ?, mobile = ? WHERE part_id = ?");
     $stmt->bind_param("sssssi", $full_name, $full_name_a, $payroll_no, $start_date, $mobile, $part_id);
     $stmt->execute();
 
-    echo "<script>alert('Participant updated successfully'); window.location.href='quotation_participants.php';</script>";
+    echo "<script>alert('Participant updated successfully'); window.location.href='participants.php';</script>";
 }
 ?>
 
@@ -144,7 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
  
 <div class="about_title" style="margin: 1rem 25% 1rem 25%;">
     <h3>Manage Group Participants <i class="fa-solid fa-people-group"></i></h3>
-    <div><a href="view_instance.php"><button type="submit" class="btn1">List GROUPS <i class="fa-solid fa-people-group"></i></button></a></div>
+    <div><a href="groups.php"><button type="submit" class="btn1">List GROUPS <i class="fa-solid fa-people-group"></i></button></a></div>
 </div>
 
 <form method="GET" action="" style="margin: 1rem 25% 1rem 25%; display: flex; gap: 0.5rem;border:none;">
@@ -152,13 +152,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
            value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>"
            style="flex: 1; padding: 0.5rem;">
     <button type="submit" style="padding: 0.5rem; border-radius: 4px">Search Trainee</button>
-    <a href="quotation_participants.php" style="padding: 0.5rem; background: #ccc; text-decoration: none; border-radius: 4px">Reset</a>
+    <a href="participants.php" style="padding: 0.5rem; background: #ccc; text-decoration: none; border-radius: 4px">Reset</a>
 </form>
 
 
 <!-- Edit Form for a Single Participant -->
 <?php if ($edit_participant) { ?>
-    <form method="POST" action="quotation_participants.php?edit=<?php echo $edit_part_id; ?>">
+    <form method="POST" action="participants.php?edit=<?php echo $edit_part_id; ?>">
         <h4>Edit Participant: <?php echo $edit_participant['full_name']; ?></h4>
         <input type="hidden" name="part_id" value="<?php echo $edit_participant['part_id']; ?>">
         
@@ -184,7 +184,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
 
         <button type="submit" class="btn btn-primary">Save Changes</button>
-        <a href="quotation_participants.php" class="btn btn-secondary">Cancel</a>
+        <a href="participants.php" class="btn btn-secondary">Cancel</a>
     </form>
 <?php } ?>
 
@@ -213,7 +213,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <?php while ($row = $result->fetch_assoc()) { ?>
     <div class="quote-grid-row">
         <div><?php echo $row['part_id']; ?></div>
-        <div class="highlight-red"><?php echo $row['instance_id']; ?></div>
+        <div class="highlight-red"><?php echo $row['event_id']; ?></div>
         <div><?php echo strtoupper($row['full_name']); ?></div>
          <div><?php echo $row['payroll_no']; ?></div>
          <div><?php echo $row['full_name_a']; ?></div>
@@ -223,13 +223,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <div><?php echo $row['cust_code']; ?></div>
         <div>
            <div style="display: flex; gap: 5px;">
-    <a href="attendance_template.php?instance_id=<?php echo $row['instance_id']; ?>" 
+    <a href="attendance_template.php?event_id=<?php echo $row['event_id']; ?>" 
        target="_blank" 
        style="background-color: green; color: white; padding: 7px 6px; text-decoration: none; border-radius: 4px;">
         Print Sheet
     </a>
     
-    <a href="quotation_participants.php?edit=<?php echo $row['part_id']; ?>" 
+    <a href="participants.php?edit=<?php echo $row['part_id']; ?>" 
        style="background-color: blue; color: white; padding: 7px 6px; text-decoration: none; border-radius: 4px;">
         Edit
     </a>

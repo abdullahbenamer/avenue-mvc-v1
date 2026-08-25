@@ -6,9 +6,9 @@ if (isset($_GET['quot_id'])) {
     $quot_id = $_GET['quot_id'];
 
     // Prepare and execute the SQL query
-    $sql = "SELECT q.course_id, q.cust_id, q.duration, q.cost, q.trainees, c.cust_name, co.course_title
+    $sql = "SELECT q.course_id, q.customer_id, q.duration, q.cost, q.trainees, c.cust_name, co.course_title
             FROM quotations q
-            JOIN customers c ON q.cust_id = c.cust_id
+            JOIN customers c ON q.customer_id = c.customer_id
             JOIN courses co ON q.course_id = co.course_id
             WHERE q.quot_id = ?";
     

@@ -22,10 +22,10 @@ SET time_zone = "+00:00";
 --
 
 -- --------------------------------------------------------
-quotation_instances -> courses
+training_event -> courses
 courses -> training_courses
-quotation_instructors -> instructor_course
-quotation_participants -> groups
+instructors_event -> instructor_course
+participants -> groups
 
 --
 -- Table structure for table `categories`
@@ -62,7 +62,7 @@ CREATE TABLE `certificates` (
   `cert_id` int(11) NOT NULL,
   `part_id` int(11) NOT NULL,
   `full_name` varchar(255) NOT NULL,
-  `cust_id` int(11) NOT NULL,
+  `customer_id` int(11) NOT NULL,
   `course_id` int(11) NOT NULL,
   `cert_date` timestamp NULL DEFAULT current_timestamp(),
   `start_date` date DEFAULT NULL,
@@ -453,7 +453,7 @@ INSERT INTO `courses` (`course_id`, `course_title`, `course_title_a`, `course_du
 --
 
 CREATE TABLE `customers` (
-  `cust_id` int(11) NOT NULL,
+  `customer_id` int(11) NOT NULL,
   `cust_name` varchar(255) NOT NULL,
   `cust_code` varchar(255) DEFAULT NULL,
   `cust_address` varchar(1000) DEFAULT NULL,
@@ -545,13 +545,13 @@ CREATE TABLE `instructor_dues` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `instructor_due_instances`
+-- Table structure for table `instructors_event_due`
 --
 
-CREATE TABLE `instructor_due_instances` (
+CREATE TABLE `instructors_event_due` (
   `id` int(11) NOT NULL,
   `due_id` int(11) NOT NULL,
-  `instance_id` int(11) NOT NULL,
+  `event_id` int(11) NOT NULL,
   `quot_id` int(11) NOT NULL,
   `course_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
@@ -567,7 +567,7 @@ CREATE TABLE `invoices` (
   `quot_id` int(11) NOT NULL,
   `quot_instance_id` int(11) NOT NULL,
   `course_id` int(11) NOT NULL,
-  `cust_id` int(11) NOT NULL,
+  `customer_id` int(11) NOT NULL,
   `duration` varchar(255) NOT NULL,
   `cost` decimal(19,0) NOT NULL,
   `trainees` int(11) NOT NULL,
@@ -615,7 +615,7 @@ INSERT INTO `nations` (`nation_id`, `nation_name`) VALUES
 CREATE TABLE `orders` (
   `ord_id` int(11) NOT NULL,
   `ord_type_id` int(11) DEFAULT NULL,
-  `cust_id` int(11) NOT NULL,
+  `customer_id` int(11) NOT NULL,
   `ord_subject` varchar(255) NOT NULL,
   `ord_date` date NOT NULL,
   `ord_details` varchar(5000) DEFAULT NULL,
@@ -695,7 +695,7 @@ CREATE TABLE `quotations` (
   `quot_id` int(11) NOT NULL,
   `quot_ref` varchar(255) NOT NULL,
   `ord_id` int(11) NOT NULL,
-  `cust_id` int(11) NOT NULL,
+  `customer_id` int(11) NOT NULL,
   `course_id` int(11) NOT NULL,
   `cat_id` int(11) NOT NULL,
   `trainees` int(11) DEFAULT NULL,
@@ -713,14 +713,14 @@ CREATE TABLE `quotations` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `quotation_instances`
+-- Table structure for table `training_event`
 --
 
-CREATE TABLE `quotation_instances` (
-  `instance_id` int(11) NOT NULL,
+CREATE TABLE `training_event` (
+  `event_id` int(11) NOT NULL,
   `quot_id` int(11) DEFAULT NULL,
-  `cust_id` int(255) NOT NULL,
-  `instance_ref` varchar(255) NOT NULL,
+  `customer_id` int(255) NOT NULL,
+  `event_description` varchar(255) NOT NULL,
   `duration` varchar(255) NOT NULL,
   `ven_id` int(11) DEFAULT NULL,
   `inv_id` int(11) DEFAULT NULL,
@@ -730,30 +730,30 @@ CREATE TABLE `quotation_instances` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `quotation_instructors`
+-- Table structure for table `instructors_event`
 --
 
-CREATE TABLE `quotation_instructors` (
+CREATE TABLE `instructors_event` (
   `id` int(11) NOT NULL,
-  `instance_id` int(11) NOT NULL,
+  `event_id` int(11) NOT NULL,
   `instructor_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `quotation_participants`
+-- Table structure for table `participants`
 --
 
-CREATE TABLE `quotation_participants` (
+CREATE TABLE `participants` (
   `part_id` int(11) NOT NULL,
-  `instance_id` int(11) DEFAULT NULL,
+  `event_id` int(11) DEFAULT NULL,
   `full_name` varchar(255) DEFAULT NULL,
   `full_name_a` varchar(255) DEFAULT NULL,
   `payroll_no` varchar(100) DEFAULT NULL,
   `course_id` int(11) NOT NULL,
   `start_date` date NOT NULL,
-  `cust_id` int(11) NOT NULL,
+  `customer_id` int(11) NOT NULL,
   `mobile` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
@@ -865,7 +865,7 @@ ALTER TABLE `categories`
 ALTER TABLE `certificates`
   ADD PRIMARY KEY (`cert_id`),
   ADD KEY `FK_certificates_courses_course_id` (`course_id`),
-  ADD KEY `FK_certificates_customers_cust_id` (`cust_id`),
+  ADD KEY `FK_certificates_customers_cust_id` (`customer_id`),
   ADD KEY `fk_cert_venues` (`ven_id`);
 
 --
@@ -893,7 +893,7 @@ ALTER TABLE `courses`
 -- Indexes for table `customers`
 --
 ALTER TABLE `customers`
-  ADD PRIMARY KEY (`cust_id`);
+  ADD PRIMARY KEY (`customer_id`);
 
 --
 -- Indexes for table `instructors`
@@ -924,9 +924,9 @@ ALTER TABLE `instructor_dues`
   ADD KEY `instructor_id` (`instructor_id`);
 
 --
--- Indexes for table `instructor_due_instances`
+-- Indexes for table `instructors_event_due`
 --
-ALTER TABLE `instructor_due_instances`
+ALTER TABLE `instructors_event_due`
   ADD PRIMARY KEY (`id`),
   ADD KEY `due_id` (`due_id`);
 
@@ -938,7 +938,7 @@ ALTER TABLE `invoices`
   ADD KEY `quot_id` (`quot_id`),
   ADD KEY `quot_instance_id` (`quot_instance_id`),
   ADD KEY `course_id` (`course_id`),
-  ADD KEY `cust_id` (`cust_id`),
+  ADD KEY `customer_id` (`customer_id`),
   ADD KEY `ven_id` (`ven_id`);
 
 --
@@ -952,7 +952,7 @@ ALTER TABLE `nations`
 --
 ALTER TABLE `orders`
   ADD PRIMARY KEY (`ord_id`),
-  ADD KEY `FK_orders_customers_cust_id` (`cust_id`),
+  ADD KEY `FK_orders_customers_cust_id` (`customer_id`),
   ADD KEY `FK_orders_ord_types_ord_type_id` (`ord_type_id`),
   ADD KEY `FK_orders_users_user_id` (`user_id`);
 
@@ -981,34 +981,34 @@ ALTER TABLE `qualifications`
 ALTER TABLE `quotations`
   ADD PRIMARY KEY (`quot_id`),
   ADD KEY `FK_quotations_courses_course_id` (`course_id`),
-  ADD KEY `FK_quotations_customers_cust_id` (`cust_id`),
+  ADD KEY `FK_quotations_customers_cust_id` (`customer_id`),
   ADD KEY `FK_quotations_orders_ord_id` (`ord_id`),
   ADD KEY `FK_quotations_venues_ven_id` (`ven_id`),
   ADD KEY `FK_quotations_category_cat_id` (`cat_id`);
 
 --
--- Indexes for table `quotation_instances`
+-- Indexes for table `training_event`
 --
-ALTER TABLE `quotation_instances`
-  ADD PRIMARY KEY (`instance_id`),
+ALTER TABLE `training_event`
+  ADD PRIMARY KEY (`event_id`),
   ADD KEY `quot_id` (`quot_id`),
   ADD KEY `inv_id` (`inv_id`),
   ADD KEY `fk_venue_id` (`ven_id`);
 
 --
--- Indexes for table `quotation_instructors`
+-- Indexes for table `instructors_event`
 --
-ALTER TABLE `quotation_instructors`
+ALTER TABLE `instructors_event`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `instance_id` (`instance_id`),
+  ADD KEY `event_id` (`event_id`),
   ADD KEY `instructor_id` (`instructor_id`);
 
 --
--- Indexes for table `quotation_participants`
+-- Indexes for table `participants`
 --
-ALTER TABLE `quotation_participants`
+ALTER TABLE `participants`
   ADD PRIMARY KEY (`part_id`),
-  ADD KEY `instance_id` (`instance_id`);
+  ADD KEY `event_id` (`event_id`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -1048,7 +1048,7 @@ ALTER TABLE `courses`
 -- AUTO_INCREMENT for table `customers`
 --
 ALTER TABLE `customers`
-  MODIFY `cust_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=166;
+  MODIFY `customer_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=166;
 
 --
 -- AUTO_INCREMENT for table `instructors`
@@ -1069,9 +1069,9 @@ ALTER TABLE `instructor_dues`
   MODIFY `due_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=176;
 
 --
--- AUTO_INCREMENT for table `instructor_due_instances`
+-- AUTO_INCREMENT for table `instructors_event_due`
 --
-ALTER TABLE `instructor_due_instances`
+ALTER TABLE `instructors_event_due`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=260;
 
 --
@@ -1117,21 +1117,21 @@ ALTER TABLE `quotations`
   MODIFY `quot_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2722;
 
 --
--- AUTO_INCREMENT for table `quotation_instances`
+-- AUTO_INCREMENT for table `training_event`
 --
-ALTER TABLE `quotation_instances`
-  MODIFY `instance_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=358;
+ALTER TABLE `training_event`
+  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=358;
 
 --
--- AUTO_INCREMENT for table `quotation_instructors`
+-- AUTO_INCREMENT for table `instructors_event`
 --
-ALTER TABLE `quotation_instructors`
+ALTER TABLE `instructors_event`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=543;
 
 --
--- AUTO_INCREMENT for table `quotation_participants`
+-- AUTO_INCREMENT for table `participants`
 --
-ALTER TABLE `quotation_participants`
+ALTER TABLE `participants`
   MODIFY `part_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2657;
 
 --
@@ -1152,9 +1152,9 @@ ALTER TABLE `instructors_courses`
   ADD CONSTRAINT `instructors_courses_ibfk_2` FOREIGN KEY (`course_id`) REFERENCES `courses` (`course_id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `instructor_due_instances`
+-- Constraints for table `instructors_event_due`
 --
-ALTER TABLE `instructor_due_instances`
+ALTER TABLE `instructors_event_due`
   ADD CONSTRAINT `instructor_due_instances_ibfk_1` FOREIGN KEY (`due_id`) REFERENCES `instructor_dues` (`due_id`) ON DELETE CASCADE;
 COMMIT;
 

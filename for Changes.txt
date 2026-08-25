@@ -1,0 +1,20 @@
+Table: training_event: training_course
+event_id = course_id
+event_description = course_ref
+
+Table: instructors_event_due:  instructor_course_due
+event_id = course_id
+
+Table: instructors_event : instructor_training_courses
+event_id = training_course_id
+
+Table: participants: participants
+part_id = participant_id
+instances_id = training_course_id
+
+Table: invoices
+quot_instance_id = group_id
+
+
+table: participants = participants
+

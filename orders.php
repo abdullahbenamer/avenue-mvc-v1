@@ -14,7 +14,7 @@ include 'resources/db_config.php';
 // Initialize variables
 $ord_id = "";
 $ord_type_id = "";
-$cust_id = "";
+$customer_id = "";
 $order_subject = "";
 $details = "";
 $date = date("Y-m-d");
@@ -24,7 +24,7 @@ $edit_state = false;
 if (isset($_POST['save'])) {
     // Retrieve form data
     $ord_type_id = $_POST['ord_type_id'];
-    $cust_id = $_POST['customer'];
+    $customer_id = $_POST['customer'];
     $ord_subject = $_POST['ord_subject'];
     $ord_date = $_POST['ord_date'];
     $ord_details = mysqli_real_escape_string($conn, $_POST['ord_details']);
@@ -41,8 +41,8 @@ if (isset($_POST['save'])) {
     }
 
     // Insert data into the orders table
-    $sql = "INSERT INTO orders (ord_type_id, cust_id, ord_subject, ord_date, ord_details, ord_file, user_id)
-            VALUES ('$ord_type_id', '$cust_id', '$ord_subject', '$ord_date', '$ord_details', '$ord_file', '$user_id')";
+    $sql = "INSERT INTO orders (ord_type_id, customer_id, ord_subject, ord_date, ord_details, ord_file, user_id)
+            VALUES ('$ord_type_id', '$customer_id', '$ord_subject', '$ord_date', '$ord_details', '$ord_file', '$user_id')";
     $result = mysqli_query($conn, $sql);
     if ($result) {
         header('location: read_orders.php');
@@ -56,7 +56,7 @@ if (isset($_POST['save'])) {
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update'])) {
     $ord_id = $_POST['ord_id'];
     $ord_type_id = $_POST['ord_type_id'];
-    $cust_id = $_POST['customer'];
+    $customer_id = $_POST['customer'];
     $ord_subject = $_POST['ord_subject'];
     $ord_date = $_POST['ord_date'];
     $ord_details = mysqli_real_escape_string($conn, $_POST['ord_details']);
@@ -76,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update'])) {
     }
 
     // Update order details in the database
-    $update_sql = "UPDATE orders SET ord_type_id = '$ord_type_id', cust_id = '$cust_id', ord_subject = '$ord_subject', ord_date = '$ord_date', ord_details = '$ord_details', ord_file = '$ord_file', user_id = '$user_id' WHERE ord_id = $ord_id";
+    $update_sql = "UPDATE orders SET ord_type_id = '$ord_type_id', customer_id = '$customer_id', ord_subject = '$ord_subject', ord_date = '$ord_date', ord_details = '$ord_details', ord_file = '$ord_file', user_id = '$user_id' WHERE ord_id = $ord_id";
     $update_result = mysqli_query($conn, $update_sql);
 
     if ($update_result) {
@@ -127,7 +127,7 @@ ob_end_flush();
         <select name="customer" id="customer" required>
             <option value=""></option>
             <?php while ($row = mysqli_fetch_array($customer_result)) { ?>
-                <option value="<?php echo $row['cust_id']; ?>"><?php echo strtoupper($row['cust_name']); ?></option>
+                <option value="<?php echo $row['customer_id']; ?>"><?php echo strtoupper($row['cust_name']); ?></option>
             <?php } ?>
         </select>
     </div>

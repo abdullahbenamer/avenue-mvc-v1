@@ -1,17 +1,17 @@
 <?php
 include 'resources/db_config.php';
 
-$instance_id = $_GET['instance_id'];
-$cust_id = $_GET['cust_id'];
+$event_id = $_GET['event_id'];
+$customer_id = $_GET['customer_id'];
 $course_id = $_GET['course_id'];
 
 // Ensure all parameters are provided
-if (!empty($instance_id) && !empty($cust_id) && !empty($course_id)) {
+if (!empty($event_id) && !empty($customer_id) && !empty($course_id)) {
     // Query to fetch start dates based on the selected instance, customer, and course
-    $query = "SELECT DISTINCT start_date FROM quotation_participants 
-              WHERE instance_id = ? AND cust_id = ? AND course_id = ?";
+    $query = "SELECT DISTINCT start_date FROM participants 
+              WHERE event_id = ? AND customer_id = ? AND course_id = ?";
     $stmt = $conn->prepare($query);
-    $stmt->bind_param("iii", $instance_id, $cust_id, $course_id);
+    $stmt->bind_param("iii", $event_id, $customer_id, $course_id);
     $stmt->execute();
     $result = $stmt->get_result();
 

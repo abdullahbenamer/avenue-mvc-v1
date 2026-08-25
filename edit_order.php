@@ -29,7 +29,7 @@ if (mysqli_num_rows($result) == 0) {
 $row = mysqli_fetch_assoc($result);
 
 // Fetch customer names from the 'customers' table
-$customer_query = "SELECT cust_id, cust_name FROM customers ORDER BY cust_name";
+$customer_query = "SELECT customer_id, cust_name FROM customers ORDER BY cust_name";
 $customer_result = mysqli_query($conn, $customer_query);
 
 // Fetch Employee names from the 'users' table
@@ -78,7 +78,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Update order details in the database
-    $update_sql = "UPDATE orders SET ord_type_id = '$ord_type_id', cust_id = '$customer', user_id = '$user_id', ord_subject = '$subject', ord_details = '$details', ord_date = '$date', ord_file = '$file_path' WHERE ord_id = $order_id";
+    $update_sql = "UPDATE orders SET ord_type_id = '$ord_type_id', customer_id = '$customer', user_id = '$user_id', ord_subject = '$subject', ord_details = '$details', ord_date = '$date', ord_file = '$file_path' WHERE ord_id = $order_id";
     $update_result = mysqli_query($conn, $update_sql);
 
     if ($update_result) {
@@ -134,7 +134,7 @@ ob_end_flush();
         <label for="customer">Customer:</label>
         <select id="customer" name="customer" required>
             <?php while ($customer_row = mysqli_fetch_assoc($customer_result)) { ?>
-                <option value="<?php echo $customer_row['cust_id']; ?>" <?php if ($customer_row['cust_id'] == $row['cust_id']) echo 'selected="selected"'; ?>><?php echo $customer_row['cust_name']; ?></option>
+                <option value="<?php echo $customer_row['customer_id']; ?>" <?php if ($customer_row['customer_id'] == $row['customer_id']) echo 'selected="selected"'; ?>><?php echo $customer_row['cust_name']; ?></option>
             <?php } ?>
         </select>
     </div>

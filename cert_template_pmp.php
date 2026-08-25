@@ -17,7 +17,7 @@ $query = "
         cert.end_date,
         cert.cert_date,
         cert.part_id,
-        cert.cust_id,
+        cert.customer_id,
         courses.course_title,
         venues.ven_name
     FROM certificates cert
@@ -41,7 +41,7 @@ if ($result->num_rows > 0) {
     $end_date = date("F j, Y", strtotime($row['end_date']));
     $certificate_date = date("F j, Y", strtotime($row['cert_date']));
     $venue = $row['ven_name'];
-    $certificate_id = "cert-" . date('y', strtotime($row['cert_date'])) . '-' . $row['cust_id'] . '-' . $row['part_id'] . '-' . $row['cert_id'];
+    $certificate_id = "cert-" . date('y', strtotime($row['cert_date'])) . '-' . $row['customer_id'] . '-' . $row['part_id'] . '-' . $row['cert_id'];
 
     // Generate file name using the participant's name and certificate ID
     $safe_name = preg_replace('/[^a-zA-Z0-9-_\.]/', '_', strtoupper($participant_name)); // Clean and format the participant's name for file system safety

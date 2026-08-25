@@ -18,13 +18,13 @@ include 'resources/db_config.php';
 include 'resources/header.php';
 
 // Fetch all certificates with venue and instance information without duplication
-$sql = "SELECT DISTINCT t.cert_id, t.full_name, qp.full_name_a, t.cust_id, c.cust_code, r.course_title, t.cert_date,
-               v.ven_id, v.ven_name, qp.instance_id
+$sql = "SELECT DISTINCT t.cert_id, t.full_name, qp.full_name_a, t.customer_id, c.cust_code, r.course_title, t.cert_date,
+               v.ven_id, v.ven_name, qp.event_id
         FROM certificates t
-        INNER JOIN customers c ON t.cust_id = c.cust_id
+        INNER JOIN customers c ON t.customer_id = c.customer_id
         INNER JOIN courses r ON t.course_id = r.course_id
         INNER JOIN venues v ON t.ven_id = v.ven_id
-        INNER JOIN quotation_participants qp ON t.part_id = qp.part_id ORDER BY qp.instance_id DESC";  // Fetch instance_id from quotation_participants
+        INNER JOIN participants qp ON t.part_id = qp.part_id ORDER BY qp.event_id DESC";  // Fetch event_id from participants
 
 $result = mysqli_query($conn, $sql);
 
@@ -32,8 +32,6 @@ $result = mysqli_query($conn, $sql);
 if (!$result) {
     die("Error: " . $sql . "<br>" . mysqli_error($conn));
 }
-
-
 
 // Delete certificate
 if (isset($_GET['del'])) {
@@ -190,10 +188,10 @@ ob_end_flush();
     <!-- Rows -->
     <?php while ($row = mysqli_fetch_array($result)) { ?>
         <div class="cert-grid-row">
-            <div><?php echo "CERT-" . date('y', strtotime($row['cert_date'])) . '-' . $row['cust_id'] . '-' . $row['cert_id']; ?></div>
+            <div><?php echo "CERT-" . date('y', strtotime($row['cert_date'])) . '-' . $row['customer_id'] . '-' . $row['cert_id']; ?></div>
            <div class="arabic-name"><?php echo $row['full_name_a']; ?><br>
             <?php echo strtoupper($row['full_name']); ?></div>
-            <div class="highlight-red"><?php echo $row['instance_id']; ?></div>
+            <div class="highlight-red"><?php echo $row['event_id']; ?></div>
             <!-- <div><?php //echo strtoupper($row['cust_name']); 
                         ?></div> -->
             <div><?php echo strtoupper($row['cust_code']); ?></div>

@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_name'])) {
 include 'harvest_header.php';
 include('../resources/db_config.php');
 
-// Fetch instructors for dropdown (using quotation_instructors instead of quotation_instances)
+// Fetch instructors for dropdown (using instructors_event instead of training_event)
 $query = "SELECT DISTINCT
     inst_id,
     full_name

@@ -42,16 +42,16 @@ SELECT
     r.course_title, 
     q.quot_ref,
     q.duration,
-    qi.instance_id,
+    qi.event_id,
     p.part_id,
     p.start_date,
     GROUP_CONCAT(CONCAT(p.payroll_no, ' - ', p.full_name) SEPARATOR ', ') AS full_name 
 FROM invoices i 
-INNER JOIN customers c ON i.cust_id = c.cust_id 
+INNER JOIN customers c ON i.customer_id = c.customer_id 
 INNER JOIN courses r ON i.course_id = r.course_id
 INNER JOIN quotations q ON i.quot_id = q.quot_id 
-INNER JOIN quotation_instances qi ON i.quot_instance_id = qi.instance_id 
-LEFT JOIN quotation_participants p ON qi.instance_id = p.instance_id 
+INNER JOIN training_event qi ON i.quot_instance_id = qi.event_id 
+LEFT JOIN participants p ON qi.event_id = p.event_id 
 WHERE i.inv_id = $inv_id
 GROUP BY i.inv_id
 ";
@@ -224,7 +224,7 @@ function convert_number_to_words($number) {
                 <th rowspan="2"><h2>Invoice</h2></th>
                 <!-- Safely output invoice data -->
                 <td>Invoice Ref#: <b>INV-<?php echo isset($invoice['quot_id']) && isset($invoice['inv_id']) ? date('y', strtotime($invoice['inv_date'])) . "-" . htmlspecialchars($invoice['quot_id'] . $invoice['inv_id']) : 'N/A'; ?></b>
-                <br><br><span style="color: red;">Group ID: <strong><?php echo htmlspecialchars($invoice['instance_id']); ?></strong></span></td>
+                <br><br><span style="color: red;">Group ID: <strong><?php echo htmlspecialchars($invoice['event_id']); ?></strong></span></td>
                 <td>Invoice Date: <b><?php echo isset($invoice['inv_date']) ? date('d-m-Y', strtotime($invoice['inv_date'])) : 'N/A'; ?></b></td>
             </tr>
         </table>

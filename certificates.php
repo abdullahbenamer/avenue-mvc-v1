@@ -12,8 +12,8 @@ include 'resources/header.php';
 include 'resources/db_config.php';
 
 // Fetch quotation instances data for initial dropdowns
-$quotation_instances = $conn->query("SELECT * FROM quotation_instances");
-if (!$quotation_instances) {
+$training_event = $conn->query("SELECT * FROM training_event");
+if (!$training_event) {
     die("Error fetching quotation instances: " . $conn->error);
 }
 
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     include 'resources/db_config.php';
 
     $quot_instance_id = $_POST['quot_instance_id'];
-    $cust_id = $_POST['cust_id'];
+    $customer_id = $_POST['customer_id'];
     $course_id = $_POST['course_id'];
     $start_date = $_POST['start_date'];
     $end_date = $_POST['end_date'];  // New field
@@ -39,10 +39,10 @@ foreach ($participants as $participant) {
 
     if (!empty($part_id) && !empty($full_name)) {
         // Step 1: Insert certificate record
-        $insert_query = "INSERT INTO certificates (part_id, full_name, cust_id, course_id, start_date, end_date, ven_id)
+        $insert_query = "INSERT INTO certificates (part_id, full_name, customer_id, course_id, start_date, end_date, ven_id)
                          VALUES (?, ?, ?, ?, ?, ?, ?)";
         $insert_stmt = $conn->prepare($insert_query);
-        $insert_stmt->bind_param("isisssi", $part_id, $full_name, $cust_id, $course_id, $start_date, $end_date, $ven_id);
+        $insert_stmt->bind_param("isisssi", $part_id, $full_name, $customer_id, $course_id, $start_date, $end_date, $ven_id);
 
         if (!$insert_stmt->execute()) {
             die("Error executing insert statement: " . $insert_stmt->error);
@@ -51,7 +51,7 @@ foreach ($participants as $participant) {
         // Step 2: Generate cert_no
         $cert_id = $conn->insert_id;
         $year = date('y'); // Get last two digits of the current year
-        $cert_no = "CERT-{$year}-{$cust_id}-{$quot_instance_id}-{$cert_id}";
+        $cert_no = "CERT-{$year}-{$customer_id}-{$quot_instance_id}-{$cert_id}";
 
         // Step 3: Save cert_no into that row
         $update = $conn->prepare("UPDATE certificates SET cert_no = ? WHERE cert_id = ?");
@@ -93,15 +93,15 @@ ob_end_flush();
         <label for="quot_instance_id">Quotation Instance REF#:</label>
         <select id="quot_instance_id" name="quot_instance_id" required>
             <option value="">Select Group</option>
-            <?php while ($row = $quotation_instances->fetch_assoc()): ?>
-                <option value="<?= $row['instance_id'] ?>"><?= $row['instance_ref'] . " - (G.ID " . $row['instance_id'] . ")" ?></option>
+            <?php while ($row = $training_event->fetch_assoc()): ?>
+                <option value="<?= $row['event_id'] ?>"><?= $row['event_description'] . " - (G.ID " . $row['event_id'] . ")" ?></option>
             <?php endwhile; ?>
         </select>
     </div>
 
     <div class="input-group">
         <label for="customer">Customer:</label>
-        <select id="customer" name="cust_id" disabled required>
+        <select id="customer" name="customer_id" disabled required>
             <option value="">Select Customer</option>
         </select>
     </div>
@@ -161,12 +161,12 @@ document.addEventListener('DOMContentLoaded', function() {
     instanceIdSelect.addEventListener('change', function() {
         const instanceId = this.value;
         if (instanceId) {
-            fetch(`get_cert_customers.php?instance_id=${instanceId}`)
+            fetch(`get_cert_customers.php?event_id=${instanceId}`)
                 .then(response => response.json())
                 .then(data => {
                     customerSelect.innerHTML = '<option value="">Select Customer</option>';
                     data.forEach(item => {
-                        customerSelect.innerHTML += `<option value="${item.cust_id}">${item.cust_name}</option>`;
+                        customerSelect.innerHTML += `<option value="${item.customer_id}">${item.cust_name}</option>`;
                     });
                     customerSelect.disabled = false;
                 });
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const custId = this.value;
         const instanceId = instanceIdSelect.value;
         if (custId && instanceId) {
-            fetch(`get_cert_courses.php?instance_id=${instanceId}&cust_id=${custId}`)
+            fetch(`get_cert_courses.php?event_id=${instanceId}&customer_id=${custId}`)
                 .then(response => response.json())
                 .then(data => {
                     courseSelect.innerHTML = '<option value="">Select Course</option>';
@@ -208,7 +208,7 @@ courseSelect.addEventListener('change', function() {
 
     if (courseId && custId && instanceId) {
         // Fetch the start dates
-        fetch(`get_cert_dates.php?instance_id=${instanceId}&cust_id=${custId}&course_id=${courseId}`)
+        fetch(`get_cert_dates.php?event_id=${instanceId}&customer_id=${custId}&course_id=${courseId}`)
             .then(response => response.json())
             .then(data => {
                 // Populate the start date dropdown
@@ -221,7 +221,7 @@ courseSelect.addEventListener('change', function() {
             .catch(error => console.error('Error fetching dates:', error));
 
         // Fetch the participants (unchanged)
-        fetch(`get_cert_participants.php?instance_id=${instanceId}&cust_id=${custId}&course_id=${courseId}`)
+        fetch(`get_cert_participants.php?event_id=${instanceId}&customer_id=${custId}&course_id=${courseId}`)
             .then(response => response.json())
             .then(data => {
                 fullNameTextarea.value = ''; // Clear previous participants

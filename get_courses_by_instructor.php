@@ -10,13 +10,13 @@ if ($instructor_id > 0) {
             qt.quot_id, 
             qt.quot_ref, 
             c.course_title, 
-            qi.instance_id
-        FROM quotation_instructors qins
-        JOIN quotation_instances qi ON qins.instance_id = qi.instance_id
+            qi.event_id
+        FROM instructors_event qins
+        JOIN training_event qi ON qins.event_id = qi.event_id
         JOIN quotations qt ON qi.quot_id = qt.quot_id
         JOIN courses c ON qt.course_id = c.course_id
         WHERE qins.instructor_id = ?
-        GROUP BY qi.instance_id
+        GROUP BY qi.event_id
         ORDER BY c.course_title
     ";
 
@@ -43,8 +43,8 @@ if ($instructor_id > 0) {
 //     $instructor_id = intval($_GET['instructor_id']);
 
 //     $stmt = $conn->prepare("
-//         SELECT qt.quot_id, qt.quot_ref, c.course_title, qi.instance_id
-//         FROM quotation_instances qi
+//         SELECT qt.quot_id, qt.quot_ref, c.course_title, qi.event_id
+//         FROM training_event qi
 //         JOIN quotations qt ON qi.quot_id = qt.quot_id
 //         JOIN courses c ON qt.course_id = c.course_id
 //         WHERE qi.instructor_id = ?

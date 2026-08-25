@@ -15,7 +15,7 @@ $inv_id = isset($_POST['inv_id']) ? $_POST['inv_id'] : null;
 $quot_id = $_POST['quot_id'];
 $quot_instance_id = $_POST['quot_instance_id'];
 $course_id = $_POST['course_id'];
-$cust_id = $_POST['cust_id'];
+$customer_id = $_POST['customer_id'];
 $duration = $_POST['duration'];
 $cost = $_POST['cost'];
 $trainees = $_POST['trainees'];
@@ -67,14 +67,14 @@ $check_stmt->close();
 // Insert or update the invoice
 if ($inv_id) {
     // Update
-    $sql = "UPDATE invoices SET quot_id=?, quot_instance_id=?, course_id=?, cust_id=?, duration=?, cost=?, trainees=?, inv_date=?, ven_id=?, inv_file=?, total=? WHERE inv_id=?";
+    $sql = "UPDATE invoices SET quot_id=?, quot_instance_id=?, course_id=?, customer_id=?, duration=?, cost=?, trainees=?, inv_date=?, ven_id=?, inv_file=?, total=? WHERE inv_id=?";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("iiiiisiisdi", $quot_id, $quot_instance_id, $course_id, $cust_id, $duration, $cost, $trainees, $inv_date, $ven_id, $inv_file, $total, $inv_id);
+    $stmt->bind_param("iiiiisiisdi", $quot_id, $quot_instance_id, $course_id, $customer_id, $duration, $cost, $trainees, $inv_date, $ven_id, $inv_file, $total, $inv_id);
 } else {
     // Insert
-    $sql = "INSERT INTO invoices (quot_id, quot_instance_id, course_id, cust_id, duration, cost, trainees, inv_date, ven_id, inv_file, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    $sql = "INSERT INTO invoices (quot_id, quot_instance_id, course_id, customer_id, duration, cost, trainees, inv_date, ven_id, inv_file, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("iiiisiisisd", $quot_id, $quot_instance_id, $course_id, $cust_id, $duration, $cost, $trainees, $inv_date, $ven_id, $inv_file, $total);
+    $stmt->bind_param("iiiisiisisd", $quot_id, $quot_instance_id, $course_id, $customer_id, $duration, $cost, $trainees, $inv_date, $ven_id, $inv_file, $total);
 }
 
 if ($stmt->execute()) {

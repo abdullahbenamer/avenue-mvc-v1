@@ -29,10 +29,10 @@ $stmt = $conn->prepare("
             DISTINCT CONCAT(
                 c.course_title,
                 ' (G',
-                idi.instance_id,
+                idi.event_id,
                 ')'
             )
-            ORDER BY idi.instance_id
+            ORDER BY idi.event_id
             SEPARATOR ', '
         ) AS courses,
 
@@ -43,10 +43,10 @@ $stmt = $conn->prepare("
 
     FROM instructor_dues d
     JOIN instructors i ON d.instructor_id = i.inst_id
-    LEFT JOIN instructor_due_instances idi ON d.due_id = idi.due_id
+    LEFT JOIN instructors_event_due idi ON d.due_id = idi.due_id
     LEFT JOIN quotations q ON idi.quot_id = q.quot_id
     LEFT JOIN courses c ON idi.course_id = c.course_id
-    LEFT JOIN customers cst ON q.cust_id = cst.cust_id
+    LEFT JOIN customers cst ON q.customer_id = cst.customer_id
 
     WHERE d.due_id = ?
     GROUP BY d.due_id
@@ -66,7 +66,7 @@ if ($due['paid_amount'] > 0) {
 
 // Fetch dropdown data
 $courses = $conn->query("SELECT course_id, course_title FROM courses ORDER BY course_title ASC");
-$customers = $conn->query("SELECT cust_id, cust_code FROM customers ORDER BY cust_code ASC");
+$customers = $conn->query("SELECT customer_id, cust_code FROM customers ORDER BY cust_code ASC");
 ?>
 
 <!DOCTYPE html>

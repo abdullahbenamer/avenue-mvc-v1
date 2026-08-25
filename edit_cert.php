@@ -15,7 +15,7 @@ if (isset($_GET['edit'])) {
     $cert_id = $_GET['edit'];
     $query = "SELECT c.*, cust.cust_name, co.course_title, v.ven_id, v.ven_name 
               FROM certificates c
-              JOIN customers cust ON c.cust_id = cust.cust_id
+              JOIN customers cust ON c.customer_id = cust.customer_id
               JOIN courses co ON c.course_id = co.course_id
               JOIN venues v ON c.ven_id = v.ven_id  -- Added venue join
               WHERE c.cert_id=?";
@@ -33,7 +33,7 @@ if (isset($_GET['edit'])) {
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $cert_id = $_POST['cert_id'];
     $full_name = $_POST['full_name'];
-    $cust_id = $_POST['cust_id'];
+    $customer_id = $_POST['customer_id'];
     $course_id = $_POST['course_id'];
     $cert_date = $_POST['cert_date'];
     $start_date = $_POST['start_date'];
@@ -50,12 +50,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             if (move_uploaded_file($_FILES['cert_file']['tmp_name'], $file_path)) {
                 // Update the certificate record with the file path
-                $query = "UPDATE certificates SET full_name=?, cust_id=?, course_id=?, cert_date=?, start_date=?, cert_file=?, ven_id=? WHERE cert_id=?";
+                $query = "UPDATE certificates SET full_name=?, customer_id=?, course_id=?, cert_date=?, start_date=?, cert_file=?, ven_id=? WHERE cert_id=?";
                 $stmt = $conn->prepare($query);
                 if (!$stmt) {
                     die("Error preparing statement: " . $conn->error);
                 }
-                $stmt->bind_param("sissssii", $full_name, $cust_id, $course_id, $cert_date, $start_date, $file_path, $ven_id, $cert_id);
+                $stmt->bind_param("sissssii", $full_name, $customer_id, $course_id, $cert_date, $start_date, $file_path, $ven_id, $cert_id);
             } else {
                 die("Error uploading the file.");
             }
@@ -64,12 +64,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     } else {
         // Update without file
-        $query = "UPDATE certificates SET full_name=?, cust_id=?, course_id=?, cert_date=?, start_date=?, ven_id=? WHERE cert_id=?";
+        $query = "UPDATE certificates SET full_name=?, customer_id=?, course_id=?, cert_date=?, start_date=?, ven_id=? WHERE cert_id=?";
         $stmt = $conn->prepare($query);
         if (!$stmt) {
             die("Error preparing statement: " . $conn->error);
         }
-        $stmt->bind_param("sisssii", $full_name, $cust_id, $course_id, $cert_date, $start_date, $ven_id, $cert_id);
+        $stmt->bind_param("sisssii", $full_name, $customer_id, $course_id, $cert_date, $start_date, $ven_id, $cert_id);
     }
 
     if ($stmt->execute()) {
@@ -98,14 +98,14 @@ ob_end_flush();
         
         <div class="input-group">
             <label for="cust_name">Customer Name</label>
-            <select id="cust_name" name="cust_id" required>
-                <option value="<?= $certificate['cust_id'] ?>" selected><?= $certificate['cust_name'] ?></option>
+            <select id="cust_name" name="customer_id" required>
+                <option value="<?= $certificate['customer_id'] ?>" selected><?= $certificate['cust_name'] ?></option>
                 <?php
                 // Fetch all customers for the dropdown
-                $query = "SELECT cust_id, cust_name FROM customers";
+                $query = "SELECT customer_id, cust_name FROM customers";
                 $result = $conn->query($query);
                 while ($row = $result->fetch_assoc()) {
-                    echo "<option value='" . $row['cust_id'] . "'>" . $row['cust_name'] . "</option>";
+                    echo "<option value='" . $row['customer_id'] . "'>" . $row['cust_name'] . "</option>";
                 }
                 ?>
             </select>

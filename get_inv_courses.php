@@ -1,14 +1,14 @@
 <?php
 include 'resources/db_config.php';
 
-if (isset($_GET['instance_id']) && isset($_GET['cust_id'])) {
-    $instance_id = intval($_GET['instance_id']);
-    $cust_id = intval($_GET['cust_id']);
+if (isset($_GET['event_id']) && isset($_GET['customer_id'])) {
+    $event_id = intval($_GET['event_id']);
+    $customer_id = intval($_GET['customer_id']);
     
-    $query = "SELECT course_id, course_title FROM courses WHERE instance_id = ? AND cust_id = ?";
+    $query = "SELECT course_id, course_title FROM courses WHERE event_id = ? AND customer_id = ?";
     
     if ($stmt = $conn->prepare($query)) {
-        $stmt->bind_param("ii", $instance_id, $cust_id);
+        $stmt->bind_param("ii", $event_id, $customer_id);
         $stmt->execute();
         $result = $stmt->get_result();
         

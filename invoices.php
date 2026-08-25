@@ -12,7 +12,7 @@ include 'resources/db_config.php';
 include 'resources/header.php';
 
 // Initialize variables
-$inv_id = $quot_instance_id = $course_id = $cust_id = $duration = $cost = $trainees = $inv_date = $ven_id = $inv_file = $total = "";
+$inv_id = $quot_instance_id = $course_id = $customer_id = $duration = $cost = $trainees = $inv_date = $ven_id = $inv_file = $total = "";
 
 // Fetch invoice data for editing if available
 if (isset($_GET['edit'])) {
@@ -27,7 +27,7 @@ if (isset($_GET['edit'])) {
     // Populate form variables
     $quot_instance_id = $invoice['quot_instance_id'];
     $course_id = $invoice['course_id'];
-    $cust_id = $invoice['cust_id'];
+    $customer_id = $invoice['customer_id'];
     $duration = $invoice['duration'];
     $cost = $invoice['cost'];
     $trainees = $invoice['trainees'];
@@ -64,7 +64,7 @@ if (isset($_GET['edit'])) {
                     document.getElementById('duration').value = data.duration || '';
                     document.getElementById('cost').value = data.cost || '';
                     document.getElementById('course_id').value = data.course_id || '';
-                    document.getElementById('cust_id').value = data.cust_id || '';
+                    document.getElementById('customer_id').value = data.customer_id || '';
                 })
                 .catch(error => console.error('Error fetching data:', error));
         }
@@ -103,7 +103,7 @@ if (isset($_GET['edit'])) {
     <form method="POST" enctype="multipart/form-data" action="process_invoice.php">
         <input type="hidden" name="inv_id" value="<?php echo $inv_id; ?>">
         <input type="hidden" name="course_id" id="course_id" value="<?php echo $course_id; ?>" required>
-        <input type="hidden" name="cust_id" id="cust_id" value="<?php echo $cust_id; ?>" required>
+        <input type="hidden" name="customer_id" id="customer_id" value="<?php echo $customer_id; ?>" required>
         <input type="hidden" name="quot_id" id="quot_id" value="<?php echo $quot_id; ?>" required>
 
         <!-- Quotation Instance Selection -->
@@ -113,11 +113,11 @@ if (isset($_GET['edit'])) {
             <option value="">Select Group</option>
             <?php
             // Fetch instances for dropdown
-            $sql = "SELECT instance_id, instance_ref FROM quotation_instances ORDER BY instance_id DESC";
+            $sql = "SELECT event_id, event_description FROM training_event ORDER BY event_id DESC";
             $result = $conn->query($sql);
             while ($row = $result->fetch_assoc()) {
-                $selected = ($row['instance_id'] == $quot_instance_id) ? "selected" : "";
-                echo "<option value='{$row['instance_id']}' $selected>{$row['instance_ref']}-({$row['instance_id']})</option>";
+                $selected = ($row['event_id'] == $quot_instance_id) ? "selected" : "";
+                echo "<option value='{$row['event_id']}' $selected>{$row['event_description']}-({$row['event_id']})</option>";
             }
             ?>
         </select>
@@ -127,7 +127,7 @@ if (isset($_GET['edit'])) {
          <div class="input-group">
         <!-- Customer Name -->
         <label for="cust_name">Customer Name:</label>
-        <input type="text" name="cust_name" id="cust_name" value="<?php echo $cust_id; ?>" readonly required>
+        <input type="text" name="cust_name" id="cust_name" value="<?php echo $customer_id; ?>" readonly required>
 
    </div>
         

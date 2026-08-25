@@ -64,10 +64,10 @@ $query = "SELECT
         DISTINCT CONCAT(
             UPPER(c.course_title),
             ' (G',
-            idi.instance_id,
+            idi.event_id,
             ')'
         )
-        ORDER BY idi.instance_id
+        ORDER BY idi.event_id
         SEPARATOR ', '
     ) AS courses,
 
@@ -77,9 +77,9 @@ $query = "SELECT
     ) AS cust_codes
 
 FROM instructor_dues d
-JOIN instructor_due_instances idi ON d.due_id = idi.due_id
+JOIN instructors_event_due idi ON d.due_id = idi.due_id
 JOIN quotations q ON idi.quot_id = q.quot_id
-JOIN customers cst ON cst.cust_id = q.cust_id
+JOIN customers cst ON cst.customer_id = q.customer_id
 JOIN courses c ON idi.course_id = c.course_id
 
 WHERE d.instructor_id = ?

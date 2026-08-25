@@ -1,16 +1,16 @@
 <?php
 include 'resources/db_config.php';
 
-$instance_id = $_GET['instance_id'];
-$cust_id = $_GET['cust_id'];
+$event_id = $_GET['event_id'];
+$customer_id = $_GET['customer_id'];
 $course_id = $_GET['course_id'];
 
 // Fetch participants related to the selected course, customer, and instance
 $query = "SELECT qp.part_id, qp.full_name 
-          FROM quotation_participants qp
-          WHERE qp.instance_id = ? AND qp.cust_id = ? AND qp.course_id = ?";
+          FROM participants qp
+          WHERE qp.event_id = ? AND qp.customer_id = ? AND qp.course_id = ?";
 $stmt = $conn->prepare($query);
-$stmt->bind_param("iii", $instance_id, $cust_id, $course_id);
+$stmt->bind_param("iii", $event_id, $customer_id, $course_id);
 $stmt->execute();
 $result = $stmt->get_result();
 

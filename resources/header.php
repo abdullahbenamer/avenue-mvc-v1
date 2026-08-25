@@ -82,8 +82,8 @@ mysqli_stmt_close($stmt);
                     <li class="has-submenu">
                         <a href="#">TRAINING <i class="fa-solid fa-graduation-cap"></i></a>
                         <ul class="submenu">
-                            <li><a href="<?= BASE_URL ?>view_instance.php">Groups <i class="fa-solid fa-users"></i></a></li>
-                            <li><a href="<?= BASE_URL ?>quotation_participants.php">Attendance <i class="fa-solid fa-file"></i></a></li>
+                            <li><a href="<?= BASE_URL ?>groups.php">Groups <i class="fa-solid fa-users"></i></a></li>
+                            <li><a href="<?= BASE_URL ?>participants.php">Attendance <i class="fa-solid fa-file"></i></a></li>
                             <li><a href="<?= BASE_URL ?>read_cert.php">Certificates <i class="fa-solid fa-graduation-cap"></i></a></li>
                         </ul>
                     </li>

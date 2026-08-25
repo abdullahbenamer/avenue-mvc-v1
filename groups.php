@@ -13,7 +13,7 @@ if ($_SESSION['user_role'] != 'ADMIN' && $_SESSION['user_role'] != 'ACCOUNTANT' 
     exit();
 }
 
-// This is view_instance.php
+// This is groups.php
 include 'resources/db_config.php';
 include 'resources/header.php'; ?>
 
@@ -34,8 +34,8 @@ include 'resources/header.php'; ?>
 <?php
 $query = "
 SELECT 
-    qi.instance_id, 
-    qi.instance_ref, 
+    qi.event_id, 
+    qi.event_description, 
     q.quot_id, 
     q.quot_ref, 
     c.cust_code, 
@@ -45,22 +45,22 @@ SELECT
     i.instructor_portraits,
     qp.start_date,
     qi.attendance_sheet  
-FROM quotation_instances qi
+FROM training_event qi
 JOIN quotations q ON qi.quot_id = q.quot_id
-JOIN customers c ON qi.cust_id = c.cust_id
-LEFT JOIN quotation_participants qp ON qi.instance_id = qp.instance_id
+JOIN customers c ON qi.customer_id = c.customer_id
+LEFT JOIN participants qp ON qi.event_id = qp.event_id
 LEFT JOIN (
     SELECT 
-        qi.instance_id, 
+        qi.event_id, 
         GROUP_CONCAT(i.full_name SEPARATOR ',') AS instructor_names, 
         GROUP_CONCAT(i.inst_id SEPARATOR ',') AS instructor_ids,
         GROUP_CONCAT(i.inst_portrait SEPARATOR ',') AS instructor_portraits
-    FROM quotation_instructors qi
+    FROM instructors_event qi
     JOIN instructors i ON qi.instructor_id = i.inst_id
-    GROUP BY qi.instance_id
-) i ON i.instance_id = qi.instance_id
-GROUP BY qi.instance_id
-ORDER BY qi.instance_id DESC
+    GROUP BY qi.event_id
+) i ON i.event_id = qi.event_id
+GROUP BY qi.event_id
+ORDER BY qi.event_id DESC
 ";
 
 $result = $conn->query($query);
@@ -69,18 +69,18 @@ $instance_id_with_constraint = null;
 
 // Handle deletion logic (as per your existing code)
 if (isset($_GET['del_id'])) {
-    $instance_id = $_GET['del_id'];
-    $check_related_sql = "SELECT * FROM quotation_instances WHERE instance_id = $instance_id";
+    $event_id = $_GET['del_id'];
+    $check_related_sql = "SELECT * FROM training_event WHERE event_id = $event_id";
     $result_check_related = $conn->query($check_related_sql);
 
     if ($result_check_related->num_rows > 0) {
-        $instance_id_with_constraint = $instance_id;
+        $instance_id_with_constraint = $event_id;
     } else {
-        $sql_delete = "DELETE FROM quotation_instances WHERE instance_id = $instance_id";
+        $sql_delete = "DELETE FROM training_event WHERE event_id = $event_id";
         if ($conn->query($sql_delete)) {
-            echo "<script>alert('Quotation instance deleted successfully.'); window.location.href = 'view_instance.php';</script>";
+            echo "<script>alert('Quotation instance deleted successfully.'); window.location.href = 'groups.php';</script>";
         } else {
-            echo "<script>alert('Error deleting record: " . $conn->error . "'); window.location.href = 'view_instance.php';</script>";
+            echo "<script>alert('Error deleting record: " . $conn->error . "'); window.location.href = 'groups.php';</script>";
         }
     }
 }
@@ -184,11 +184,11 @@ if (isset($_GET['del_id'])) {
         </p>
 
         <div class="input-group">
-            <a href="create_quot_instance.php"><button type="submit" class="btn2">+ ENROLLMENT [TRAINEES GROUP] <i class="fa fa-users fa-1xl"></i></button></a>
+            <a href="create_group.php"><button type="submit" class="btn2">+ ENROLLMENT [TRAINEES GROUP] <i class="fa fa-users fa-1xl"></i></button></a>
         </div>
 
         <div class="input-group">
-            <a href="quotation_participants.php"><button type="submit" class="btn">Attendance Sheet <i class="fa fa-file fa-1xl"></i></button></a>
+            <a href="participants.php"><button type="submit" class="btn">Attendance Sheet <i class="fa fa-file fa-1xl"></i></button></a>
         </div>
     </div>
 
@@ -210,10 +210,10 @@ if (isset($_GET['del_id'])) {
 
         <?php while ($row = $result->fetch_assoc()) { ?>
             <div class="grid-row">
-            <div><a href="group_details.php?id=<?php echo $row['instance_id']; ?>">
-        <?php echo "G-" . $row['instance_id']; ?></a></div>
-        <div><a href="group_details.php?id=<?php echo $row['instance_id']; ?>">
-        <?php echo strtoupper($row['instance_ref']); ?></a></div>
+            <div><a href="group_details.php?id=<?php echo $row['event_id']; ?>">
+        <?php echo "G-" . $row['event_id']; ?></a></div>
+        <div><a href="group_details.php?id=<?php echo $row['event_id']; ?>">
+        <?php echo strtoupper($row['event_description']); ?></a></div>
                 <div><?php echo strtoupper($row['cust_code']); ?></div>
                 <div><?php echo $row['quot_ref']; ?></div>
                 <div><?php echo $row['start_date']; ?></div>
@@ -259,18 +259,18 @@ if (isset($_GET['del_id'])) {
          </div>
           <div>
             <form action="upload_attendance.php" method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:3px;border: none;padding:5px 10px;">
-            <input type="hidden" name="instance_id" value="<?php echo $row['instance_id']; ?>">
-              <input type="file" name="attendance_file" id="file_<?php echo $row['instance_id']; ?>" class="custom-file-input" required>
-        <label for="file_<?php echo $row['instance_id']; ?>" class="custom-file-label">Select File</label>
+            <input type="hidden" name="event_id" value="<?php echo $row['event_id']; ?>">
+              <input type="file" name="attendance_file" id="file_<?php echo $row['event_id']; ?>" class="custom-file-input" required>
+        <label for="file_<?php echo $row['event_id']; ?>" class="custom-file-label">Select File</label>
             <!-- Show file name in red color-->
-        <span class="file-name" id="name_<?php echo $row['instance_id']; ?>" style="font-size: 0.75rem; color: red;"></span>
+        <span class="file-name" id="name_<?php echo $row['event_id']; ?>" style="font-size: 0.75rem; color: red;"></span>
         <button type="submit" style="font-size:0.7rem; padding:5px">Upload</button>
          </form>
         </div>
                 <div>
-                    <a href="edit_instance.php?id=<?php echo $row['instance_id']; ?>" style="display: inline-block; padding: 6px 12px; background-color: #0044ff; color: white; text-decoration: none; border-radius: 4px;">Edit</a>
+                    <a href="edit_instance.php?id=<?php echo $row['event_id']; ?>" style="display: inline-block; padding: 6px 12px; background-color: #0044ff; color: white; text-decoration: none; border-radius: 4px;">Edit</a>
 
-                    <!--<a href="view_instance.php?del_id=<?php //echo $row['instance_id']; ?>" onclick="return confirm('Are you sure you want to delete this instance?');">Delete</a>-->
+                    <!--<a href="groups.php?del_id=<?php //echo $row['event_id']; ?>" onclick="return confirm('Are you sure you want to delete this instance?');">Delete</a>-->
                 </div>
             </div>
         <?php } ?>
@@ -280,7 +280,7 @@ if (isset($_GET['del_id'])) {
     document.querySelectorAll('.custom-file-input').forEach(input => {
         input.addEventListener('change', function () {
             const fileName = this.files[0]?.name || '';
-            const spanId = 'name_' + this.id.split('_')[1];  // extract instance_id
+            const spanId = 'name_' + this.id.split('_')[1];  // extract event_id
             const targetSpan = document.getElementById(spanId);
             if (targetSpan) {
                 targetSpan.textContent = fileName;

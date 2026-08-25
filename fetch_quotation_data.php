@@ -4,9 +4,9 @@ include 'resources/db_config.php';
 if (isset($_GET['quot_id'])) {
     $quot_id = $_GET['quot_id'];
 
-    $sql = "SELECT q.quot_id, q.course_id, q.cust_id, q.duration, q.cost, q.trainees, q.ven_id, c.cust_name, co.course_title 
+    $sql = "SELECT q.quot_id, q.course_id, q.customer_id, q.duration, q.cost, q.trainees, q.ven_id, c.cust_name, co.course_title 
             FROM quotations q
-            JOIN customers c ON q.cust_id = c.cust_id
+            JOIN customers c ON q.customer_id = c.customer_id
             JOIN courses co ON q.course_id = co.course_id
             WHERE q.quot_id = ?";
     $stmt = $conn->prepare($sql);

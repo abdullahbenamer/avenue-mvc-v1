@@ -13,15 +13,15 @@ require_once 'resources/db_config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $due_id = intval($_POST['due_id']);
     $course_id = intval($_POST['course_id']);
-    $cust_id = intval($_POST['cust_id']);
+    $customer_id = intval($_POST['customer_id']);
     $course_date = $_POST['course_date'];
     $num_participants = intval($_POST['num_participants']);
     $days = intval($_POST['days']);
     $due_amount = floatval($_POST['due_amount']);
 
     // Find the correct quotation ID that matches course + customer
-    $quot_stmt = $conn->prepare("SELECT quot_id FROM quotations WHERE course_id = ? AND cust_id = ? LIMIT 1");
-    $quot_stmt->bind_param("ii", $course_id, $cust_id);
+    $quot_stmt = $conn->prepare("SELECT quot_id FROM quotations WHERE course_id = ? AND customer_id = ? LIMIT 1");
+    $quot_stmt->bind_param("ii", $course_id, $customer_id);
     $quot_stmt->execute();
     $quot_result = $quot_stmt->get_result();
 

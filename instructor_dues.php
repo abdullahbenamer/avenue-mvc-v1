@@ -14,7 +14,7 @@ include 'resources/db_config.php';
 $instructor_result = $conn->query("
     SELECT DISTINCT i.inst_id, i.full_name
     FROM instructors i
-    JOIN quotation_instructors qi ON i.inst_id = qi.instructor_id
+    JOIN instructors_event qi ON i.inst_id = qi.instructor_id
     ORDER BY i.full_name
 ");
 include 'resources/header.php';
@@ -51,8 +51,8 @@ include 'resources/header.php';
 
     <!-- Training Program multiple selection -->
 <div class="input-group">
-    <label for="instance_id">Training Program:</label>
-    <select id="instance_id" name="instance_id[]" multiple required size="5">
+    <label for="event_id">Training Program:</label>
+    <select id="event_id" name="event_id[]" multiple required size="5">
         <option value="">Select Training Program</option>
     </select>
 </div>
@@ -106,7 +106,7 @@ include 'resources/header.php';
     // Populate training programs and set hidden quot_id
     document.getElementById('instructor_id').addEventListener('change', function () {
         const instructorId = this.value;
-        const instanceSelect = document.getElementById('instance_id');
+        const instanceSelect = document.getElementById('event_id');
         const quotInput = document.getElementById('quot_id');
         instanceSelect.innerHTML = '<option value="">Select Training Program</option>';
         quotInput.value = '';
@@ -117,15 +117,15 @@ include 'resources/header.php';
                 .then(data => {
                     data.forEach(item => {
                         const option = document.createElement('option');
-                        option.value = item.instance_id;
-                        option.textContent = `${item.course_title} (G-ID -${item.instance_id})`;
+                        option.value = item.event_id;
+                        option.textContent = `${item.course_title} (G-ID -${item.event_id})`;
                         instanceSelect.appendChild(option);
                     });
                 });
         }
     });
 
-   document.getElementById('instance_id').addEventListener('change', function () {
+   document.getElementById('event_id').addEventListener('change', function () {
     const selectedOptions = Array.from(this.selectedOptions);
   });
 

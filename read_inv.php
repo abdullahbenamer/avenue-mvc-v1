@@ -39,12 +39,12 @@ $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 $sql = "SELECT i.inv_id, c.cust_code, i.quot_id, r.course_title,  
        i.inv_date, i.inv_file, i.trainees, i.cost, 
        (i.trainees * i.cost) AS total, 
-       GROUP_CONCAT(DISTINCT q.instance_id ORDER BY q.instance_id) AS instance_ids, 
+       GROUP_CONCAT(DISTINCT q.event_id ORDER BY q.event_id) AS instance_ids, 
        i.status
 FROM invoices i
-INNER JOIN customers c ON i.cust_id = c.cust_id
+INNER JOIN customers c ON i.customer_id = c.customer_id
 INNER JOIN courses r ON i.course_id = r.course_id
-LEFT JOIN quotation_instances q ON i.quot_instance_id = q.instance_id";
+LEFT JOIN training_event q ON i.quot_instance_id = q.event_id";
 
 if ($search !== '') {
     $escaped = $conn->real_escape_string($search);
@@ -53,7 +53,7 @@ if ($search !== '') {
 
 $sql .= " GROUP BY i.inv_id, i.quot_instance_id, c.cust_code, r.course_title, 
            i.inv_date, i.inv_file, i.trainees, i.cost, i.status
-          ORDER BY MIN(q.instance_id) DESC";
+          ORDER BY MIN(q.event_id) DESC";
 $result = $conn->query($sql);
 
 // ✅ EXPORT: run before sending any HTML

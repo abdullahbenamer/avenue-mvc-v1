@@ -12,16 +12,16 @@ if ($_SESSION['user_role'] != 'ADMIN' && $_SESSION['user_role'] != 'ACCOUNTANT')
     exit();
 }
 
-$cust_id = $_GET['id'] ?? null;
+$customer_id = $_GET['id'] ?? null;
 
-if (!$cust_id) {
+if (!$customer_id) {
     echo "Customer ID is required.";
     exit();
 }
 
 // Fetch existing customer data
-$stmt = $conn->prepare("SELECT * FROM customers WHERE cust_id = ?");
-$stmt->bind_param("i", $cust_id);
+$stmt = $conn->prepare("SELECT * FROM customers WHERE customer_id = ?");
+$stmt->bind_param("i", $customer_id);
 $stmt->execute();
 $result = $stmt->get_result();
 $customer = $result->fetch_assoc();
@@ -32,7 +32,7 @@ if (!$customer) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $stmt = $conn->prepare("UPDATE customers SET cust_name=?, cust_code=?, cust_contact=?, cust_address=?, cust_telephone=?, cust_mobile=?, cust_email=? WHERE cust_id=?");
+    $stmt = $conn->prepare("UPDATE customers SET cust_name=?, cust_code=?, cust_contact=?, cust_address=?, cust_telephone=?, cust_mobile=?, cust_email=? WHERE customer_id=?");
     $stmt->bind_param(
         "sssssssi",
         $_POST['cust_name'],
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $_POST['cust_telephone'],
         $_POST['cust_mobile'],
         $_POST['cust_email'],
-        $cust_id
+        $customer_id
     );
 
     if ($stmt->execute()) {

@@ -51,7 +51,7 @@ GROUP_CONCAT(
 FROM instructor_dues d
 JOIN instructors i ON d.instructor_id = i.inst_id
 
-LEFT JOIN instructor_due_instances idi 
+LEFT JOIN instructors_event_due idi 
        ON d.due_id = idi.due_id
 
 LEFT JOIN courses c 
@@ -61,7 +61,7 @@ LEFT JOIN quotations q
        ON idi.quot_id = q.quot_id
 
 LEFT JOIN customers cst 
-       ON q.cust_id = cst.cust_id
+       ON q.customer_id = cst.customer_id
 
 GROUP BY d.due_id
 ORDER BY d.course_date DESC";

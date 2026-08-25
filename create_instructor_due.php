@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 /* -------------------- INPUTS -------------------- */
-$instance_ids = $_POST['instance_id']; // ARRAY
+$instance_ids = $_POST['event_id']; // ARRAY
 $instructor_id = intval($_POST['instructor_id']);
 $course_date = $_POST['course_date'];
 $num_participants = intval($_POST['num_participants']);
@@ -41,16 +41,16 @@ try {
 
     // 2️⃣ Insert MULTIPLE program rows
     $stmt = $conn->prepare("
-        INSERT INTO instructor_due_instances
-        (due_id, instance_id, quot_id, course_id)
-        SELECT ?, ti.instance_id, q.quot_id, q.course_id
+        INSERT INTO instructors_event_due
+        (due_id, event_id, quot_id, course_id)
+        SELECT ?, ti.event_id, q.quot_id, q.course_id
         FROM training_instances ti
-        JOIN quotations q ON q.instance_id = ti.instance_id
-        WHERE ti.instance_id = ?
+        JOIN quotations q ON q.event_id = ti.event_id
+        WHERE ti.event_id = ?
     ");
 
-    foreach ($instance_ids as $instance_id) {
-        $stmt->bind_param("ii", $due_id, $instance_id);
+    foreach ($instance_ids as $event_id) {
+        $stmt->bind_param("ii", $due_id, $event_id);
         $stmt->execute();
     }
 

@@ -1,10 +1,10 @@
 <?php
 include 'resources/db_config.php';
 
-if (isset($_GET['cust_id'])) {
-    $cust_id = $_GET['cust_id'];
+if (isset($_GET['customer_id'])) {
+    $customer_id = $_GET['customer_id'];
 
-    $query = "SELECT course_id, course_title FROM quotations WHERE cust_id = '$cust_id'";
+    $query = "SELECT course_id, course_title FROM quotations WHERE customer_id = '$customer_id'";
     $result = mysqli_query($conn, $query);
 
     $courses = [];

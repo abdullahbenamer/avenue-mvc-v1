@@ -16,7 +16,7 @@ $duration = ""; // Initialize the duration variable
 $query = "SELECT q.quot_id, q.quot_ref, q.duration, c.course_title, c.course_id , c.course_title_a, m.cust_code
           FROM quotations q 
           JOIN courses c ON q.course_id = c.course_id
-          JOIN customers m ON q.cust_id = m.cust_id
+          JOIN customers m ON q.customer_id = m.customer_id
           ORDER BY c.course_title;";
 $result = $conn->query($query);
 
@@ -38,8 +38,8 @@ if (!$venue_result) {
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $quot_id = $_POST['quot_id'];
-    $customer = $_POST['cust_id'];
-    $instance_ref = $_POST['instance_ref'];
+    $customer = $_POST['customer_id'];
+    $event_description = $_POST['event_description'];
     $participant_names = mysqli_real_escape_string($conn, $_POST['participant_names']);
     $course_id = $_POST['course_id'];
     $start_date = $_POST['start_date'];
@@ -55,29 +55,29 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $duration_stmt->fetch();
     $duration_stmt->close();
 
-    // Insert into quotation_instances table (include ven_id)
-    $stmt = $conn->prepare("INSERT INTO quotation_instances (quot_id, cust_id, instance_ref, duration, ven_id) VALUES (?, ?, ?, ?, ?)");
-    $stmt->bind_param("iissi", $quot_id, $customer, $instance_ref, $duration, $ven_id);
+    // Insert into training_event table (include ven_id)
+    $stmt = $conn->prepare("INSERT INTO training_event (quot_id, customer_id, event_description, duration, ven_id) VALUES (?, ?, ?, ?, ?)");
+    $stmt->bind_param("iissi", $quot_id, $customer, $event_description, $duration, $ven_id);
 
     if ($stmt->execute()) {
-        $instance_id = $stmt->insert_id;
+        $event_id = $stmt->insert_id;
 
         foreach ($instructor_ids as $inst_id) {
-    $stmt_instructor = $conn->prepare("INSERT INTO quotation_instructors (instance_id, instructor_id) VALUES (?, ?)");
-    $stmt_instructor->bind_param("ii", $instance_id, $inst_id);
+    $stmt_instructor = $conn->prepare("INSERT INTO instructors_event (event_id, instructor_id) VALUES (?, ?)");
+    $stmt_instructor->bind_param("ii", $event_id, $inst_id);
     $stmt_instructor->execute();
 }
-        // Insert participants into quotation_participants table
+        // Insert participants into participants table
         $names = explode(',', $participant_names);
         foreach ($names as $name) {
-            $stmt_participant = $conn->prepare("INSERT INTO quotation_participants (instance_id, full_name, course_id, cust_id, start_date) VALUES (?, ?, ?, ?, ?)");
-            $stmt_participant->bind_param("isiis", $instance_id, trim($name), $course_id, $customer, $start_date);
+            $stmt_participant = $conn->prepare("INSERT INTO participants (event_id, full_name, course_id, customer_id, start_date) VALUES (?, ?, ?, ?, ?)");
+            $stmt_participant->bind_param("isiis", $event_id, trim($name), $course_id, $customer, $start_date);
             $stmt_participant->execute();
         }
 
-        echo "<script>alert('Quotation Instance created successfully'); window.location.href='view_instance.php';</script>";
+        echo "<script>alert('Quotation Instance created successfully'); window.location.href='groups.php';</script>";
     } else {
-        echo "<script>alert('Error creating Quotation Instance'); window.location.href='create_quot_instance.php';</script>";
+        echo "<script>alert('Error creating Quotation Instance'); window.location.href='create_group.php';</script>";
     }
 }
 
@@ -137,7 +137,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <br> A Course may include <b>more than one group</b></div>
 <br>
 <!-- Form starts -->
-<form method="POST" action="create_quot_instance.php">
+<form method="POST" action="create_group.php">
     <div class="input-group">
         <label for="quot_id">Quotation:</label>
         <select name="quot_id" id="quot_id" required onchange="fetchCourse(this.value)">
@@ -162,10 +162,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     <div class="input-group">
         <label>Customer Name</label>
-        <select name="cust_id" id="cust_id" required>
+        <select name="customer_id" id="customer_id" required>
             <option value=""></option>
             <?php while ($row = mysqli_fetch_array($customer_result)) { ?>
-                <option value="<?php echo $row['cust_id']; ?>"><?php echo strtoupper($row['cust_name']); ?></option>
+                <option value="<?php echo $row['customer_id']; ?>"><?php echo strtoupper($row['cust_name']); ?></option>
             <?php } ?>
         </select>
     </div>
@@ -202,8 +202,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </select>
 </div>
     <div class="input-group">
-        <label for="instance_ref">Group Description:</label>
-        <input type="text" name="instance_ref" id="instance_ref" required><br>
+        <label for="event_description">Group Description:</label>
+        <input type="text" name="event_description" id="event_description" required><br>
     </div>
 
     <div class="input-group">

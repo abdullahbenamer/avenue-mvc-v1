@@ -30,7 +30,7 @@ function validateForm() {
 }
 
 // function validateForm() {
-//     var customer = document.getElementById("cust_id").value;
+//     var customer = document.getElementById("customer_id").value;
 //     var category = document.getElementById("cat_id").value;
 //     if (customer === "") {
 //         alert("Please select a Customer!");

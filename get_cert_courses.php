@@ -1,16 +1,16 @@
 <?php
 include 'resources/db_config.php';
 
-$instance_id = $_GET['instance_id'];
-$cust_id = $_GET['cust_id'];
+$event_id = $_GET['event_id'];
+$customer_id = $_GET['customer_id'];
 
 // Fetch courses related to the selected instance and customer
 $query = "SELECT DISTINCT c.course_id, c.course_title
-          FROM quotation_participants qp
+          FROM participants qp
           JOIN courses c ON c.course_id = qp.course_id
-          WHERE qp.instance_id = ? AND qp.cust_id = ?";
+          WHERE qp.event_id = ? AND qp.customer_id = ?";
 $stmt = $conn->prepare($query);
-$stmt->bind_param("ii", $instance_id, $cust_id);
+$stmt->bind_param("ii", $event_id, $customer_id);
 $stmt->execute();
 $result = $stmt->get_result();
 

@@ -23,7 +23,7 @@ if (isset($_POST['update'])) {
     $inv_id = $_POST['inv_id'];
     $quot_id = $_POST['quot_id'];
     $inv_date = isset($_POST['inv_date']) ? $_POST['inv_date'] : '';
-    $cust_id = $_POST['cust_id'];
+    $customer_id = $_POST['customer_id'];
     $trainees = $_POST['trainees'];
     $cost = $_POST['cost'];
     $file_path = ''; // Initialize file path
@@ -55,13 +55,13 @@ if (isset($_POST['update'])) {
     }
 
     // Validate inputs
-    if (empty($quot_id) || empty($inv_date) || empty($cust_id) || empty($trainees) || empty($cost)) {
+    if (empty($quot_id) || empty($inv_date) || empty($customer_id) || empty($trainees) || empty($cost)) {
         echo "All fields are required.";
         exit();
     }
 
     // Update invoices with prepared statement
-    $update_sql = "UPDATE invoices SET quot_id = ?, inv_date = ?, cust_id = ?, trainees = ?, cost = ?";
+    $update_sql = "UPDATE invoices SET quot_id = ?, inv_date = ?, customer_id = ?, trainees = ?, cost = ?";
 
     if (!empty($file_path)) {
         $update_sql .= ", inv_file = ?";
@@ -72,9 +72,9 @@ if (isset($_POST['update'])) {
     $stmt = $conn->prepare($update_sql);
 
     if (!empty($file_path)) {
-        $stmt->bind_param('sssiisi', $quot_id, $inv_date, $cust_id, $trainees, $cost, $file_path, $inv_id);
+        $stmt->bind_param('sssiisi', $quot_id, $inv_date, $customer_id, $trainees, $cost, $file_path, $inv_id);
     } else {
-        $stmt->bind_param('sssiis', $quot_id, $inv_date, $cust_id, $trainees, $cost, $inv_id);
+        $stmt->bind_param('sssiis', $quot_id, $inv_date, $customer_id, $trainees, $cost, $inv_id);
     }
 
     if ($stmt->execute()) {
@@ -93,7 +93,7 @@ if (isset($_GET['edit']) && !empty($_GET['edit'])) {
 
     if ($result->num_rows > 0) {
         $row = $result->fetch_assoc();
-        $customer_query = "SELECT cust_id, cust_name FROM customers";
+        $customer_query = "SELECT customer_id, cust_name FROM customers";
         $customer_result = $conn->query($customer_query);
 ?>
         <div class='about' style='margin: 1rem 25% 1rem 25%;'>
@@ -128,10 +128,10 @@ if (isset($_GET['edit']) && !empty($_GET['edit'])) {
             </div>
             
             <div class="input-group">
-                <label for="cust_id">Customer Name:</label><br>
-                <select id="cust_id" name="cust_id">
+                <label for="customer_id">Customer Name:</label><br>
+                <select id="customer_id" name="customer_id">
                     <?php while ($customer_row = $customer_result->fetch_assoc()) { ?>
-                        <option value="<?php echo $customer_row['cust_id']; ?>" <?php if ($customer_row['cust_id'] == $row['cust_id']) echo "selected"; ?>><?php echo $customer_row['cust_name']; ?></option>
+                        <option value="<?php echo $customer_row['customer_id']; ?>" <?php if ($customer_row['customer_id'] == $row['customer_id']) echo "selected"; ?>><?php echo $customer_row['cust_name']; ?></option>
                     <?php } ?>
                 </select>
             </div>

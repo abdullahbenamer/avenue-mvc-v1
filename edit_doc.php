@@ -12,7 +12,7 @@ include 'resources/header.php';
 include 'resources/db_config.php';
 
 // Initialize variables
-$quot_id = $cust_id = $cat_id = $trainees = $duration = $cost = $course_id = $quot_date = $ven_id = "";
+$quot_id = $customer_id = $cat_id = $trainees = $duration = $cost = $course_id = $quot_date = $ven_id = "";
 $file_path = $introduction = $objectives = $audiences = $outlines = "";
 
 // Fetch reference number to edit
@@ -24,7 +24,7 @@ if (isset($_GET['edit'])) {
     $stmt->execute();
     $result = $stmt->get_result();
     if ($row = $result->fetch_assoc()) {
-        $cust_id      = $row['cust_id'];
+        $customer_id      = $row['customer_id'];
         $cat_id       = $row['cat_id'];
         $trainees     = $row['trainees'];
         $duration     = $row['duration'];
@@ -50,7 +50,7 @@ $venue_result    = $conn->query("SELECT * FROM venues ORDER BY ven_name");
 // Update record
 if (isset($_POST['update'])) {
     $quot_id      = $_POST['quot_id'];
-    $cust_id      = $_POST['cust_id'];
+    $customer_id      = $_POST['customer_id'];
     $cat_id       = $_POST['cat_id'];
     $trainees     = $_POST['trainees'];
     $duration     = $_POST['duration'];
@@ -88,11 +88,11 @@ if (isset($_POST['update'])) {
     $result = $conn->query("SELECT MAX(quot_id) AS max_id FROM quotations");
     $row = $result->fetch_assoc();
     $serial_number = $row['max_id'] + 1;
-    $quot_ref = "$year-$prefix-$cust_id-$cat_code$serial_number";
+    $quot_ref = "$year-$prefix-$customer_id-$cat_code$serial_number";
 
     // Build update statement
 $sql = "UPDATE quotations SET 
-            cust_id=?, cat_id=?, trainees=?, duration=?, cost=?, course_id=?, 
+            customer_id=?, cat_id=?, trainees=?, duration=?, cost=?, course_id=?, 
             quot_date=?, quot_ref=?, ven_id=?, 
             introduction=?, objectives=?, audiences=?, outlines=?";
 
@@ -106,7 +106,7 @@ $stmt = $conn->prepare($sql);
 if (!empty($file_path)) {
     $stmt->bind_param(
         "iiiidississsssi", 
-        $cust_id, $cat_id, $trainees, $duration, $cost, $course_id,
+        $customer_id, $cat_id, $trainees, $duration, $cost, $course_id,
         $quot_date, $quot_ref, $ven_id,
         $introduction, $objectives, $audiences, $outlines,
         $file_path, $quot_id
@@ -114,7 +114,7 @@ if (!empty($file_path)) {
 } else {
     $stmt->bind_param(
         "iiiidississssi", 
-        $cust_id, $cat_id, $trainees, $duration, $cost, $course_id,
+        $customer_id, $cat_id, $trainees, $duration, $cost, $course_id,
         $quot_date, $quot_ref, $ven_id,
         $introduction, $objectives, $audiences, $outlines,
         $quot_id
@@ -141,9 +141,9 @@ ob_end_flush();
 
     <div class="input-group">
         <label>Customer</label>
-        <select name="cust_id" required>
+        <select name="customer_id" required>
             <?php while ($row = $customer_result->fetch_assoc()) { ?>
-                <option value="<?php echo $row['cust_id']; ?>" <?php if ($row['cust_id'] == $cust_id) echo 'selected'; ?>>
+                <option value="<?php echo $row['customer_id']; ?>" <?php if ($row['customer_id'] == $customer_id) echo 'selected'; ?>>
                     <?php echo strtoupper($row['cust_name']); ?>
                 </option>
             <?php } ?>

@@ -8,23 +8,23 @@ if (!isset($_GET['id'])) {
     exit();
 }
 
-$instance_id = intval($_GET['id']);
+$event_id = intval($_GET['id']);
 
 $group_sql = "SELECT qi.*, q.quot_ref, c.cust_code, c.cust_name, crs.course_title,
        GROUP_CONCAT(DISTINCT i.full_name SEPARATOR ', ') AS instructors,
        (
          SELECT MIN(start_date) 
-         FROM quotation_participants 
-         WHERE instance_id = qi.instance_id
+         FROM participants 
+         WHERE event_id = qi.event_id
        ) AS start_date
-FROM quotation_instances qi
+FROM training_event qi
 JOIN quotations q ON qi.quot_id = q.quot_id
-JOIN customers c ON qi.cust_id = c.cust_id
+JOIN customers c ON qi.customer_id = c.customer_id
 JOIN courses crs ON q.course_id = crs.course_id
-LEFT JOIN quotation_instructors qinst ON qi.instance_id = qinst.instance_id
+LEFT JOIN instructors_event qinst ON qi.event_id = qinst.event_id
 LEFT JOIN instructors i ON qinst.instructor_id = i.inst_id
-WHERE qi.instance_id = $instance_id
-GROUP BY qi.instance_id";
+WHERE qi.event_id = $event_id
+GROUP BY qi.event_id";
 
 $group = $conn->query($group_sql)->fetch_assoc();
 
@@ -36,8 +36,8 @@ if (!$group) {
 // Fetch participants
 $participants_sql = "
 SELECT full_name, full_name_a, payroll_no, mobile
-FROM quotation_participants
-WHERE instance_id = $instance_id
+FROM participants
+WHERE event_id = $event_id
 ORDER BY full_name ASC
 ";
 $participants = $conn->query($participants_sql);
@@ -45,7 +45,7 @@ $participants = $conn->query($participants_sql);
 <br>
 <div style="margin: 2rem auto; width: 90%; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
     <h3>Group Details:</h3> <br>
-    <h4><?php echo htmlspecialchars($group['instance_ref']); ?> </h4><br><h4 style="color: red;">(G-<?php echo $group['instance_id']; ?>)</h4>
+    <h4><?php echo htmlspecialchars($group['event_description']); ?> </h4><br><h4 style="color: red;">(G-<?php echo $group['event_id']; ?>)</h4>
     <br>
     <p><strong>Course Title:</strong> <?php echo htmlspecialchars($group['course_title']); ?></p>
     <!--<p><strong>Customer:</strong> <?php //echo htmlspecialchars($group['cust_code']); ?></p>-->

@@ -4,9 +4,9 @@ include 'resources/db_config.php';
 $quot_id = $_GET['quot_id'];
 $response = [];
 
-$query = "SELECT c.cust_id, c.cust_name 
+$query = "SELECT c.customer_id, c.cust_name 
           FROM quotations q 
-          JOIN customers c ON q.cust_id = c.cust_id 
+          JOIN customers c ON q.customer_id = c.customer_id 
           WHERE q.quot_id = ?";
 $stmt = $conn->prepare($query);
 $stmt->bind_param("i", $quot_id);

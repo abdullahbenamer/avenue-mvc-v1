@@ -5,7 +5,7 @@ include 'resources/header.php';
 
 // Fetch all courses that have participants
 $course_query = "SELECT DISTINCT c.course_id, c.course_title FROM courses c
-                 JOIN quotation_participants qp ON c.course_id = qp.course_id";
+                 JOIN participants qp ON c.course_id = qp.course_id";
 $course_result = $conn->query($course_query);
 ?>
 

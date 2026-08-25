@@ -12,12 +12,12 @@ try {
     if (isset($_GET['quot_instance_id'])) {
         $quot_instance_id = $_GET['quot_instance_id'];
 
-        $sql = "SELECT qi.instance_id, q.quot_id, q.course_id, qi.cust_id, q.duration, q.cost, c.cust_name, co.course_title
-                FROM quotation_instances qi
+        $sql = "SELECT qi.event_id, q.quot_id, q.course_id, qi.customer_id, q.duration, q.cost, c.cust_name, co.course_title
+                FROM training_event qi
                 JOIN quotations q ON qi.quot_id = q.quot_id
-                JOIN customers c ON qi.cust_id = c.cust_id
+                JOIN customers c ON qi.customer_id = c.customer_id
                 JOIN courses co ON q.course_id = co.course_id
-                WHERE qi.instance_id = ?";
+                WHERE qi.event_id = ?";
         $stmt = $conn->prepare($sql);
 
         if (!$stmt) {

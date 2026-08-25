@@ -1,10 +1,10 @@
 <?php
 include 'resources/db_config.php';
 
-$instance_id = intval($_GET['instance_id']);
+$event_id = intval($_GET['event_id']);
 
-$query = $conn->prepare("SELECT MIN(start_date) AS start_date FROM quotation_participants WHERE instance_id = ?");
-$query->bind_param("i", $instance_id);
+$query = $conn->prepare("SELECT MIN(start_date) AS start_date FROM participants WHERE event_id = ?");
+$query->bind_param("i", $event_id);
 $query->execute();
 $query->bind_result($start_date);
 $query->fetch();

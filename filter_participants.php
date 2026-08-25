@@ -11,9 +11,9 @@ if (!isset($_SESSION['user_name'])) {
 include 'resources/db_config.php';
 include 'resources/header.php';
 
-// Fetch courses from quotation_participants table to populate the dropdown
+// Fetch courses from participants table to populate the dropdown
 $course_query = "SELECT DISTINCT qp.course_id, c.course_title 
-                 FROM quotation_participants qp
+                 FROM participants qp
                  JOIN courses c ON qp.course_id = c.course_id
                  ORDER BY c.course_title";
 $course_result = $conn->query($course_query);
@@ -25,9 +25,9 @@ if (isset($_POST['course_id'])) {
 
     // Fetch participants related to the selected course
     $participant_query = "SELECT qp.*, c.course_title, cu.cust_name
-                          FROM quotation_participants qp
+                          FROM participants qp
                           JOIN courses c ON qp.course_id = c.course_id
-                          JOIN customers cu ON qp.cust_id = cu.cust_id
+                          JOIN customers cu ON qp.customer_id = cu.customer_id
                           WHERE qp.course_id = ?";
     $stmt = $conn->prepare($participant_query);
     $stmt->bind_param("i", $course_id);

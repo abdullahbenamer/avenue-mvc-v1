@@ -21,10 +21,10 @@ $user_role = $_SESSION['user_role'];
 
 // Handle delete
 if (isset($_GET['delete']) && ($user_role == 'ADMIN' || $user_role == 'ACCOUNTANT')) {
-    $cust_id = $_GET['delete'];
-    $sql = "DELETE FROM customers WHERE cust_id = ?";
+    $customer_id = $_GET['delete'];
+    $sql = "DELETE FROM customers WHERE customer_id = ?";
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("i", $cust_id);
+    $stmt->bind_param("i", $customer_id);
     try {
         if ($stmt->execute()) {
             $_SESSION['flash_message'] = "✅ Customer deleted successfully.";
@@ -208,7 +208,7 @@ if ($result === false) {
 
     <!-- Data Rows -->
     <?php while ($row = $result->fetch_assoc()): ?>
-        <div class="grid-item"><?= $row['cust_id']; ?></div>
+        <div class="grid-item"><?= $row['customer_id']; ?></div>
         <div class="grid-item"><?= htmlspecialchars($row['cust_name']); ?></div>
         <div class="grid-item"><?= htmlspecialchars($row['cust_code']); ?></div>
         <div class="grid-item"><?= htmlspecialchars($row['cust_contact']); ?></div>
@@ -223,8 +223,8 @@ if ($result === false) {
             ?></div>
                 <div class="grid-item"><?= htmlspecialchars($row['cust_email']); ?></div>
         <div class="grid-item">
-           <a href="edit_customer.php?id=<?= $row['cust_id']; ?>" class="btn-edit">Edit</a>
-           <a href="customers.php?delete=<?= $row['cust_id']; ?>" onclick="return confirm('Are you sure you want to delete this customer?');" class="btn-delete">Delete</a>
+           <a href="edit_customer.php?id=<?= $row['customer_id']; ?>" class="btn-edit">Edit</a>
+           <a href="customers.php?delete=<?= $row['customer_id']; ?>" onclick="return confirm('Are you sure you want to delete this customer?');" class="btn-delete">Delete</a>
     </div>
     <?php endwhile; ?>
 </div>

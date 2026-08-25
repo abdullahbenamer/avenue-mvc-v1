@@ -24,7 +24,7 @@ SELECT id.due_id, i.inst_id, i.full_name, c.course_title, id.course_date,
 FROM instructor_dues id
 JOIN instructors i ON id.instructor_id = i.inst_id
 JOIN quotations q ON id.quot_id = q.quot_id
-JOIN customers cst ON cst.cust_id = q.cust_id
+JOIN customers cst ON cst.customer_id = q.customer_id
 JOIN courses c ON q.course_id = c.course_id
 ORDER BY id.due_id DESC
 ";

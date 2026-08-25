@@ -54,7 +54,7 @@ if (count($conditions) > 0) {
 
 $sql = "SELECT o.*, c.cust_name, t.type_name, e.user_name 
         FROM orders o
-        JOIN customers c ON o.cust_id = c.cust_id
+        JOIN customers c ON o.customer_id = c.customer_id
         JOIN ord_types t ON o.ord_type_id = t.ord_type_id
         JOIN users e ON o.user_id = e.user_id
         $whereClause

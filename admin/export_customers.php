@@ -18,7 +18,7 @@ $output = fopen('php://output', 'w');
 fputcsv($output, ['ID', 'Name', 'Short Code', 'Contact', 'Address', 'Telephone', 'Mobile', 'Email']);
 
 // Fetch customers data
-$sql = "SELECT cust_id, cust_name, cust_code, cust_contact, cust_address, cust_telephone, cust_mobile, cust_email FROM customers ORDER BY cust_name";
+$sql = "SELECT customer_id, cust_name, cust_code, cust_contact, cust_address, cust_telephone, cust_mobile, cust_email FROM customers ORDER BY cust_name";
 $result = $conn->query($sql);
 
 if ($result) {
@@ -26,7 +26,7 @@ if ($result) {
         // Format telephone numbers (remove new lines, join with commas)
         $telephone = str_replace(["\n", "\r"], [' ', ' '], $row['cust_telephone']);
         fputcsv($output, [
-            $row['cust_id'],
+            $row['customer_id'],
             $row['cust_name'],
             $row['cust_code'],
             $row['cust_contact'],

@@ -1,0 +1,3 @@
+alter table `quotation_instances` rename `training_event`
+instance_id -> event_id
+cust_id -> customer_id

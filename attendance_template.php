@@ -9,9 +9,9 @@ if (!isset($_SESSION['user_name'])) {
     exit();
 }
 
-$instance_id = isset($_GET['instance_id']) ? intval($_GET['instance_id']) : null;
+$event_id = isset($_GET['event_id']) ? intval($_GET['event_id']) : null;
 
-if (!$instance_id) {
+if (!$event_id) {
     echo "No GROUP ID provided.";
     exit();
 }
@@ -19,12 +19,12 @@ if (!$instance_id) {
 // Fetch instructor name(s) for the group
 $inst_stmt = $conn->prepare("
     SELECT GROUP_CONCAT(i.full_name SEPARATOR ', ') AS instructors
-    FROM quotation_instances qi
-    LEFT JOIN quotation_instructors qi_inst ON qi.instance_id = qi_inst.instance_id
+    FROM training_event qi
+    LEFT JOIN instructors_event qi_inst ON qi.event_id = qi_inst.event_id
     LEFT JOIN instructors i ON qi_inst.instructor_id = i.inst_id
-    WHERE qi.instance_id = ?
+    WHERE qi.event_id = ?
 ");
-$inst_stmt->bind_param("i", $instance_id);
+$inst_stmt->bind_param("i", $event_id);
 $inst_stmt->execute();
 $inst_stmt->bind_result($instructor_names);
 $inst_stmt->fetch();
@@ -33,17 +33,17 @@ $inst_stmt->close();
 
 $query = "
     SELECT qp.full_name, qp.full_name_a, qp.payroll_no, qp.start_date, 
-           c.course_title, c.course_title_a, c.week, c.month, cu.cust_name, qi.instance_ref, qi.cust_id, 
+           c.course_title, c.course_title_a, c.week, c.month, cu.cust_name, qi.event_description, qi.customer_id, 
            qi.duration, v.ven_name, v.ven_address,
            GROUP_CONCAT(i.full_name SEPARATOR ', & ') AS instructors
-    FROM quotation_participants qp
+    FROM participants qp
     JOIN courses c ON qp.course_id = c.course_id
-    JOIN customers cu ON qp.cust_id = cu.cust_id
-    JOIN quotation_instances qi ON qp.instance_id = qi.instance_id
+    JOIN customers cu ON qp.customer_id = cu.customer_id
+    JOIN training_event qi ON qp.event_id = qi.event_id
     JOIN venues v ON qi.ven_id = v.ven_id
-    LEFT JOIN quotation_instructors qi_inst ON qi.instance_id = qi_inst.instance_id
+    LEFT JOIN instructors_event qi_inst ON qi.event_id = qi_inst.event_id
     LEFT JOIN instructors i ON qi_inst.instructor_id = i.inst_id
-    WHERE qp.instance_id = ?
+    WHERE qp.event_id = ?
     GROUP BY qp.full_name, qp.full_name_a, qp.payroll_no
     ORDER BY qp.full_name
 ";
@@ -53,7 +53,7 @@ $query = "
 // JOIN venues v ON qi.ven_id = v.ven_id
 
 $stmt = $conn->prepare($query);
-$stmt->bind_param("i", $instance_id);
+$stmt->bind_param("i", $event_id);
 $stmt->execute();
 $result = $stmt->get_result();
 
@@ -67,7 +67,7 @@ while ($row = $result->fetch_assoc()) {
 }
 
 if (!$participants) {
-    echo "No participants found for this GROUP ID: " . $instance_id;
+    echo "No participants found for this GROUP ID: " . $event_id;
     exit();
 }
 
@@ -114,7 +114,7 @@ include("resources/header_inv.php");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href='https://fonts.googleapis.com/css?family=Tajawal' rel='stylesheet'>
-    <title><?php echo $course_title . " - Group No. " . $instance_id; ?></title>
+    <title><?php echo $course_title . " - Group No. " . $event_id; ?></title>
     <style>
         .table-container {
             width: 90%;
@@ -147,7 +147,7 @@ include("resources/header_inv.php");
 <body>
 
     <div class="table-container">
-        <h3>PROGRAM ATTENDANCE REPORT - Group ID [<?php echo $instance_id; ?>]</h3>
+        <h3>PROGRAM ATTENDANCE REPORT - Group ID [<?php echo $event_id; ?>]</h3>
         <h3>
             <p style="color: blue;">Instructor(s): <?php echo strtoupper(htmlspecialchars($instructor_names)); ?></p>
         </h3>

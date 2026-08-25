@@ -16,7 +16,7 @@ $sql = "SELECT q.*, o.ord_subject, c.cust_name, c.cust_code,
                cat.cat_name, cat.cat_code, v.ven_name
         FROM quotations q
         JOIN orders o ON q.ord_id = o.ord_id
-        JOIN customers c ON q.cust_id = c.cust_id
+        JOIN customers c ON q.customer_id = c.customer_id
         JOIN courses cs ON q.course_id = cs.course_id
         JOIN categories cat ON q.cat_id = cat.cat_id
         JOIN venues v ON q.ven_id = v.ven_id

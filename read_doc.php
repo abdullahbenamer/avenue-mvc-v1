@@ -22,7 +22,7 @@ $sql = "SELECT quotations.quot_id, quotations.quot_ref, quotations.ord_id, custo
                quotations.quot_date, quotations.file_path, orders.ord_id
         FROM quotations  
         INNER JOIN orders ON quotations.ord_id = orders.ord_id
-        INNER JOIN customers ON quotations.cust_id = customers.cust_id
+        INNER JOIN customers ON quotations.customer_id = customers.customer_id
         INNER JOIN courses ON quotations.course_id = courses.course_id";
 
 if ($search !== '') {
@@ -52,7 +52,7 @@ if (isset($_GET['del'])) {
     $result_check_invoices = mysqli_query($conn, $sql_check_invoices);
 
     // Check if there are related quotation instances
-    $sql_check_instances = "SELECT * FROM quotation_instances WHERE quot_id=$quot_id";
+    $sql_check_instances = "SELECT * FROM training_event WHERE quot_id=$quot_id";
     $result_check_instances = mysqli_query($conn, $sql_check_instances);
 
     if (mysqli_num_rows($result_check_invoices) > 0) {
@@ -145,8 +145,8 @@ if (isset($_GET['del'])) {
     <div>
         <a href="doc.php"><button type="submit" class="btn btn-primary">NEW QUOTATION <i class="fa-solid fa-plus fa-2x"></i></button></a>
         <br>
-         <a href="create_quot_instance.php"><button type="submit" class="btn2">ENROLLMENT [TRAINEES GROUP]  <i class="fa-solid fa-users fa-2x"></i></button></a>
-         <a href="view_instance.php"><button type="submit" class="btn1">List All GROUPS <i class="fa-solid fa-people-group fa-2x"></i></button></a>
+         <a href="create_group.php"><button type="submit" class="btn2">ENROLLMENT [TRAINEES GROUP]  <i class="fa-solid fa-users fa-2x"></i></button></a>
+         <a href="groups.php"><button type="submit" class="btn1">List All GROUPS <i class="fa-solid fa-people-group fa-2x"></i></button></a>
               </div>
 </div>
 

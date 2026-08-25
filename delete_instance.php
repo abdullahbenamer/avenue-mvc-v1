@@ -10,11 +10,11 @@ if (!isset($_SESSION['user_name'])) {
 include 'resources/db_config.php';
 
 if (isset($_GET['id'])) {
-    $instance_id = $_GET['id'];
+    $event_id = $_GET['id'];
 
     // Delete statement
-    $stmt = $conn->prepare("DELETE FROM quotation_instances WHERE instance_id = ?");
-    $stmt->bind_param("i", $instance_id);
+    $stmt = $conn->prepare("DELETE FROM training_event WHERE event_id = ?");
+    $stmt->bind_param("i", $event_id);
 
     if ($stmt->execute()) {
         echo "<script>alert('Quotation Instance deleted successfully'); window.location.href='view_instances.php';</script>";

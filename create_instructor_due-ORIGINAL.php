@@ -13,20 +13,20 @@ include 'resources/db_config.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $instructor_id = filter_input(INPUT_POST, 'instructor_id', FILTER_VALIDATE_INT);
-    $instance_id = filter_input(INPUT_POST, 'instance_id', FILTER_VALIDATE_INT);
+    $event_id = filter_input(INPUT_POST, 'event_id', FILTER_VALIDATE_INT);
     $course_date = $_POST['course_date'] ?? null;
     $num_participants = filter_input(INPUT_POST, 'num_participants', FILTER_VALIDATE_INT);
     $num_days = filter_input(INPUT_POST, 'num_days', FILTER_VALIDATE_INT);
     $instructor_due = filter_input(INPUT_POST, 'instructor_due', FILTER_VALIDATE_FLOAT);
 
-    if (!$instructor_id || !$instance_id || !$course_date || !$num_participants || !$num_days || !$instructor_due) {
+    if (!$instructor_id || !$event_id || !$course_date || !$num_participants || !$num_days || !$instructor_due) {
         header("Location: instructor_dues.php?error=1");
         exit();
     }
 
-    // Get quot_id and course_id from instance_id
-    $inst_query = $conn->prepare("SELECT quot_id FROM quotation_instances WHERE instance_id = ?");
-    $inst_query->bind_param("i", $instance_id);
+    // Get quot_id and course_id from event_id
+    $inst_query = $conn->prepare("SELECT quot_id FROM training_event WHERE event_id = ?");
+    $inst_query->bind_param("i", $event_id);
     $inst_query->execute();
     $inst_result = $inst_query->get_result();
     $inst_data = $inst_result->fetch_assoc();
@@ -65,11 +65,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     // Insert due record
     $stmt = $conn->prepare("INSERT INTO instructor_dues 
-        (instructor_id, quot_id, instance_id, course_id, course_date, num_participants, days, due_amount, paid_amount, payment_status) 
+        (instructor_id, quot_id, event_id, course_id, course_date, num_participants, days, due_amount, paid_amount, payment_status) 
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0.00, 'unpaid')");
 
     $stmt->bind_param("iiiisiii", 
-        $instructor_id, $quot_id, $instance_id, $course_id, 
+        $instructor_id, $quot_id, $event_id, $course_id, 
         $course_date, $num_participants, $num_days, $instructor_due
     );
 

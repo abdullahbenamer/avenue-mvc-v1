@@ -19,7 +19,7 @@ $ord_id = intval($_GET['id']); // Ensure the order ID is an integer to prevent S
 // Retrieve details of the Order with the provided ID
 $sql = "SELECT o.*, c.cust_name, t.type_name, u.user_name 
         FROM orders o
-        JOIN customers c ON o.cust_id = c.cust_id
+        JOIN customers c ON o.customer_id = c.customer_id
         JOIN ord_types t ON o.ord_type_id = t.ord_type_id
         JOIN users u ON o.user_id = u.user_id
         WHERE o.ord_id = $ord_id";
