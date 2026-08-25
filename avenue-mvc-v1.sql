@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 18, 2026 at 05:40 PM
+-- Generation Time: Aug 25, 2026 at 10:46 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -22,10 +22,6 @@ SET time_zone = "+00:00";
 --
 
 -- --------------------------------------------------------
-training_event -> courses
-courses -> training_courses
-instructors_event -> instructor_course
-participants -> groups
 
 --
 -- Table structure for table `categories`
@@ -527,19 +523,13 @@ CREATE TABLE `instructors_email` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `instructor_dues`
+-- Table structure for table `instructors_event`
 --
 
-CREATE TABLE `instructor_dues` (
-  `due_id` int(11) NOT NULL,
-  `instructor_id` int(11) NOT NULL,
-  `course_date` date NOT NULL,
-  `num_participants` int(11) NOT NULL,
-  `days` int(11) NOT NULL,
-  `due_amount` decimal(10,2) NOT NULL,
-  `paid_amount` decimal(10,2) DEFAULT 0.00,
-  `payment_status` enum('unpaid','partial','paid') DEFAULT 'unpaid',
-  `remarks` text DEFAULT NULL
+CREATE TABLE `instructors_event` (
+  `id` int(11) NOT NULL,
+  `event_id` int(11) NOT NULL,
+  `instructor_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 -- --------------------------------------------------------
@@ -554,6 +544,24 @@ CREATE TABLE `instructors_event_due` (
   `event_id` int(11) NOT NULL,
   `quot_id` int(11) NOT NULL,
   `course_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `instructor_dues`
+--
+
+CREATE TABLE `instructor_dues` (
+  `due_id` int(11) NOT NULL,
+  `instructor_id` int(11) NOT NULL,
+  `course_date` date NOT NULL,
+  `num_participants` int(11) NOT NULL,
+  `days` int(11) NOT NULL,
+  `due_amount` decimal(10,2) NOT NULL,
+  `paid_amount` decimal(10,2) DEFAULT 0.00,
+  `payment_status` enum('unpaid','partial','paid') DEFAULT 'unpaid',
+  `remarks` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 -- --------------------------------------------------------
@@ -651,6 +659,24 @@ INSERT INTO `ord_types` (`ord_type_id`, `type_name`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `participants`
+--
+
+CREATE TABLE `participants` (
+  `part_id` int(11) NOT NULL,
+  `event_id` int(11) DEFAULT NULL,
+  `full_name` varchar(255) DEFAULT NULL,
+  `full_name_a` varchar(255) DEFAULT NULL,
+  `payroll_no` varchar(100) DEFAULT NULL,
+  `course_id` int(11) NOT NULL,
+  `start_date` date NOT NULL,
+  `customer_id` int(11) NOT NULL,
+  `mobile` varchar(100) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `payments`
 --
 
@@ -727,35 +753,19 @@ CREATE TABLE `training_event` (
   `attendance_sheet` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
--- --------------------------------------------------------
-
 --
--- Table structure for table `instructors_event`
+-- Dumping data for table `training_event`
 --
 
-CREATE TABLE `instructors_event` (
-  `id` int(11) NOT NULL,
-  `event_id` int(11) NOT NULL,
-  `instructor_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `participants`
---
-
-CREATE TABLE `participants` (
-  `part_id` int(11) NOT NULL,
-  `event_id` int(11) DEFAULT NULL,
-  `full_name` varchar(255) DEFAULT NULL,
-  `full_name_a` varchar(255) DEFAULT NULL,
-  `payroll_no` varchar(100) DEFAULT NULL,
-  `course_id` int(11) NOT NULL,
-  `start_date` date NOT NULL,
-  `customer_id` int(11) NOT NULL,
-  `mobile` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+INSERT INTO `training_event` (`event_id`, `quot_id`, `customer_id`, `event_description`, `duration`, `ven_id`, `inv_id`, `attendance_sheet`) VALUES
+(32, 761, 121, 'HAROUGE (Power Bi) 14 Oct 24', '10 DAYS', 1, NULL, 'attend_32_1772183454.pdf'),
+(33, 677, 139, 'Mabruk PMP for 14 Oct 24', '10 DAYS', 1, NULL, 'attend_33_1772183509.pdf'),
+(34, 677, 104, 'RAS LANUF PMP of 14 Oct 2024', '10 DAYS', 1, NULL, 'attend_34_1772183528.pdf'),
+(35, 2024, 135, 'Jowfe STRATEGIC METHODS FOR MANAGEMENT AND MARKETING 7 Oct 2024', '10 DAYS', 1, NULL, 'attend_35_1772183870.pdf'),
+(36, 684, 115, 'NOC (10 D) LR & STRTGC MGMNT OF 7 OCT 24', '10 DAYS', 1, NULL, 'attend_36_1772107551.pdf'),
+(37, 677, 115, 'NOC PMP STARTED ON 7 OCT 2024', '10 DAYS', 1, NULL, 'attend_37_1772107285.pdf'),
+(39, 677, 115, 'NOC PMP OF 14 OCT 9 CAN.', '10 DAYS', 1, NULL, 'attend_39_1772107367.pdf'),
+(40, 677, 115, 'NOC PMP OF 21 OCT 14 CAN.', '10 DAYS', 1, NULL, 'attend_40_1772107403.pdf');
 
 -- --------------------------------------------------------
 
@@ -771,37 +781,16 @@ CREATE TABLE `users` (
   `user_role` varchar(255) NOT NULL,
   `full_name` varchar(255) DEFAULT NULL,
   `avatar` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
 INSERT INTO `users` (`user_id`, `user_name`, `email`, `user_password`, `user_role`, `full_name`, `avatar`) VALUES
-(1, 'admin', 'admin@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'System Administrator', 'uploads/avatars/avatar_1_1754764200.PNG'),
-(3, 'accountant', 'account@avenueinternational.net', '$2y$10$/rxi2aTHn5fNhqIfUEGH3eXZizyshx8wDukm9HENC28XLLg7hh0Pq', 'ACCOUNTANT', 'Company Accountant', 'uploads/avatars/avatar_3.jpg'),
-(6, 'abdullah', 'cto@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'Abdullah Ben Amer', 'uploads/avatars/avatar_6.jpg'),
-(25, 'bushra', 'secretary@avenueinternational.net', '$2y$10$BbXjQKTjCrTmvUEx83.7pe6hvmSi0IuGiR6purpTISaKE0btE.R.u', 'ADMIN', 'BUSHRA ADNAN', 'uploads/avatars/avatar_25_1754815732.PNG'),
-(26, 'omar', 'administration@avenueinternational.net', '$2y$10$MflNMIbi2skXYC6JTNdc6.DehEuYvTiBz4J5wGlr2GmMV0mulFsyC', 'USER', 'Omar Khalid', 'uploads/avatars/avatar_26_1754772044.png'),
-(29, 'ammar', 'ammar@harvest.com', '$2y$10$eeBUXKajx8eTDPvIIMSRG.TfXvLLqQ5Ym9.UuJPkxNWLZLQzufEIe', 'GUEST', 'AMMAR ABO SOFIAN', 'uploads/avatars/avatar_29.png'),
-(30, 'sys', 'sys@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'SYSTEM ADMIN', 'uploads/avatars/default_male.png'),
-(31, 'user', 'user@avenueinternational.net', '$2y$10$ftxt0dVslStTm/mj2ZO9beT3la6aSpqqbuuxLiReqICTrJFGvUV9O', 'USER', 'NORMAL USER', 'uploads/avatars/1754021642_goals333.jpg'),
-(1, 'admin', 'admin@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'System Administrator', 'uploads/avatars/avatar_1_1754764200.PNG'),
-(3, 'accountant', 'account@avenueinternational.net', '$2y$10$/rxi2aTHn5fNhqIfUEGH3eXZizyshx8wDukm9HENC28XLLg7hh0Pq', 'ACCOUNTANT', 'Company Accountant', 'uploads/avatars/avatar_3.jpg'),
-(6, 'abdullah', 'cto@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'Abdullah Ben Amer', 'uploads/avatars/avatar_6.jpg'),
-(25, 'bushra', 'secretary@avenueinternational.net', '$2y$10$BbXjQKTjCrTmvUEx83.7pe6hvmSi0IuGiR6purpTISaKE0btE.R.u', 'ADMIN', 'BUSHRA ADNAN', 'uploads/avatars/avatar_25_1754815732.PNG'),
-(26, 'omar', 'administration@avenueinternational.net', '$2y$10$MflNMIbi2skXYC6JTNdc6.DehEuYvTiBz4J5wGlr2GmMV0mulFsyC', 'USER', 'Omar Khalid', 'uploads/avatars/avatar_26_1754772044.png'),
-(29, 'ammar', 'ammar@harvest.com', '$2y$10$eeBUXKajx8eTDPvIIMSRG.TfXvLLqQ5Ym9.UuJPkxNWLZLQzufEIe', 'GUEST', 'AMMAR ABO SOFIAN', 'uploads/avatars/avatar_29.png'),
-(30, 'sys', 'sys@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'SYSTEM ADMIN', 'uploads/avatars/default_male.png'),
-(31, 'user', 'user@avenueinternational.net', '$2y$10$ftxt0dVslStTm/mj2ZO9beT3la6aSpqqbuuxLiReqICTrJFGvUV9O', 'USER', 'NORMAL USER', 'uploads/avatars/1754021642_goals333.jpg'),
-(1, 'admin', 'admin@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'System Administrator', 'uploads/avatars/avatar_1_1754764200.PNG'),
-(3, 'accountant', 'account@avenueinternational.net', '$2y$10$/rxi2aTHn5fNhqIfUEGH3eXZizyshx8wDukm9HENC28XLLg7hh0Pq', 'ACCOUNTANT', 'Company Accountant', 'uploads/avatars/avatar_3.jpg'),
-(6, 'abdullah', 'cto@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'Abdullah Ben Amer', 'uploads/avatars/avatar_6.jpg'),
-(25, 'bushra', 'secretary@avenueinternational.net', '$2y$10$BbXjQKTjCrTmvUEx83.7pe6hvmSi0IuGiR6purpTISaKE0btE.R.u', 'ADMIN', 'BUSHRA ADNAN', 'uploads/avatars/avatar_25_1754815732.PNG'),
-(26, 'omar', 'administration@avenueinternational.net', '$2y$10$MflNMIbi2skXYC6JTNdc6.DehEuYvTiBz4J5wGlr2GmMV0mulFsyC', 'USER', 'Omar Khalid', 'uploads/avatars/avatar_26_1754772044.png'),
-(29, 'ammar', 'ammar@harvest.com', '$2y$10$eeBUXKajx8eTDPvIIMSRG.TfXvLLqQ5Ym9.UuJPkxNWLZLQzufEIe', 'GUEST', 'AMMAR ABO SOFIAN', 'uploads/avatars/avatar_29.png'),
-(30, 'sys', 'sys@avenueinternational.net', '$2y$10$SXnTfANvP2XdGJpn2hiZI.0W2I9AhAOoIsvx/GEOpGDXFh6SaIJFu', 'ADMIN', 'SYSTEM ADMIN', 'uploads/avatars/default_male.png'),
-(31, 'user', 'user@avenueinternational.net', '$2y$10$ftxt0dVslStTm/mj2ZO9beT3la6aSpqqbuuxLiReqICTrJFGvUV9O', 'USER', 'NORMAL USER', 'uploads/avatars/1754021642_goals333.jpg');
+(4, 'admin', 'admin@avenueinternational.net', '$2y$10$pDVKRb7h.Y7O9d5E5uS7cOnTrFQd6LusYv0lAd.W.Vp0j8Qcf6y0O', 'ADMIN', 'System Administrator', 'uploads/avatars/avatar_1_1754764200.PNG'),
+(5, 'accountant', 'account@avenueinternational.net', '$2y$10$pDVKRb7h.Y7O9d5E5uS7cOnTrFQd6LusYv0lAd.W.Vp0j8Qcf6y0O', 'ACCOUNTANT', 'Company Accountant', 'uploads/avatars/avatar_3.jpg'),
+(6, 'abdullah', 'cto@avenueinternational.net', '$2y$10$pDVKRb7h.Y7O9d5E5uS7cOnTrFQd6LusYv0lAd.W.Vp0j8Qcf6y0O', 'ADMIN', 'Abdullah Ben Amer', 'uploads/avatars/avatar_6.jpg');
 
 -- --------------------------------------------------------
 
@@ -917,10 +906,11 @@ ALTER TABLE `instructors_courses`
   ADD KEY `course_id` (`course_id`);
 
 --
--- Indexes for table `instructor_dues`
+-- Indexes for table `instructors_event`
 --
-ALTER TABLE `instructor_dues`
-  ADD PRIMARY KEY (`due_id`),
+ALTER TABLE `instructors_event`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `instance_id` (`event_id`),
   ADD KEY `instructor_id` (`instructor_id`);
 
 --
@@ -931,6 +921,13 @@ ALTER TABLE `instructors_event_due`
   ADD KEY `due_id` (`due_id`);
 
 --
+-- Indexes for table `instructor_dues`
+--
+ALTER TABLE `instructor_dues`
+  ADD PRIMARY KEY (`due_id`),
+  ADD KEY `instructor_id` (`instructor_id`);
+
+--
 -- Indexes for table `invoices`
 --
 ALTER TABLE `invoices`
@@ -938,7 +935,7 @@ ALTER TABLE `invoices`
   ADD KEY `quot_id` (`quot_id`),
   ADD KEY `quot_instance_id` (`quot_instance_id`),
   ADD KEY `course_id` (`course_id`),
-  ADD KEY `customer_id` (`customer_id`),
+  ADD KEY `cust_id` (`customer_id`),
   ADD KEY `ven_id` (`ven_id`);
 
 --
@@ -961,6 +958,13 @@ ALTER TABLE `orders`
 --
 ALTER TABLE `ord_types`
   ADD PRIMARY KEY (`ord_type_id`);
+
+--
+-- Indexes for table `participants`
+--
+ALTER TABLE `participants`
+  ADD PRIMARY KEY (`part_id`),
+  ADD KEY `instance_id` (`event_id`);
 
 --
 -- Indexes for table `payments`
@@ -996,19 +1000,12 @@ ALTER TABLE `training_event`
   ADD KEY `fk_venue_id` (`ven_id`);
 
 --
--- Indexes for table `instructors_event`
+-- Indexes for table `users`
 --
-ALTER TABLE `instructors_event`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `event_id` (`event_id`),
-  ADD KEY `instructor_id` (`instructor_id`);
-
---
--- Indexes for table `participants`
---
-ALTER TABLE `participants`
-  ADD PRIMARY KEY (`part_id`),
-  ADD KEY `event_id` (`event_id`);
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `unique_user_name` (`user_name`),
+  ADD UNIQUE KEY `unique_email` (`email`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -1063,16 +1060,22 @@ ALTER TABLE `instructors_courses`
   MODIFY `inst_course_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1461;
 
 --
--- AUTO_INCREMENT for table `instructor_dues`
+-- AUTO_INCREMENT for table `instructors_event`
 --
-ALTER TABLE `instructor_dues`
-  MODIFY `due_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=176;
+ALTER TABLE `instructors_event`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=543;
 
 --
 -- AUTO_INCREMENT for table `instructors_event_due`
 --
 ALTER TABLE `instructors_event_due`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=260;
+
+--
+-- AUTO_INCREMENT for table `instructor_dues`
+--
+ALTER TABLE `instructor_dues`
+  MODIFY `due_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=176;
 
 --
 -- AUTO_INCREMENT for table `invoices`
@@ -1099,6 +1102,12 @@ ALTER TABLE `ord_types`
   MODIFY `ord_type_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
+-- AUTO_INCREMENT for table `participants`
+--
+ALTER TABLE `participants`
+  MODIFY `part_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2657;
+
+--
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
@@ -1123,16 +1132,10 @@ ALTER TABLE `training_event`
   MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=358;
 
 --
--- AUTO_INCREMENT for table `instructors_event`
+-- AUTO_INCREMENT for table `users`
 --
-ALTER TABLE `instructors_event`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=543;
-
---
--- AUTO_INCREMENT for table `participants`
---
-ALTER TABLE `participants`
-  MODIFY `part_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2657;
+ALTER TABLE `users`
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- Constraints for dumped tables
@@ -1155,7 +1158,7 @@ ALTER TABLE `instructors_courses`
 -- Constraints for table `instructors_event_due`
 --
 ALTER TABLE `instructors_event_due`
-  ADD CONSTRAINT `instructor_due_instances_ibfk_1` FOREIGN KEY (`due_id`) REFERENCES `instructor_dues` (`due_id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `instructors_event_due_ibfk_1` FOREIGN KEY (`due_id`) REFERENCES `instructor_dues` (`due_id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
