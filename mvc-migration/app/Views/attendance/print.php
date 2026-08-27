@@ -1,0 +1,156 @@
+<?php
+// This script generates an attendance report for a specific course instance. It retrieves the necessary data from the database, including course details, instructor names, participant information, and program duration. The report is formatted in an HTML table, displaying participant names, payroll numbers, and attendance for each day of the program. The script also calculates valid weekdays based on the program's start date and duration, ensuring that only weekdays are included in the attendance table.
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://fonts.googleapis.com/css?family=Tajawal' rel='stylesheet'>
+    <title><?php echo $course_title . " - Group No. " . $event_id; ?></title>
+    <style>
+        .table-container {
+            width: 90%;
+            margin: 0 auto;
+            border-collapse: collapse;
+        }
+
+        .table-container table {
+            width: 100%;
+            border: 1px solid #AAA;
+        }
+
+        .table-container th,
+        .table-container td {
+            border: 1px solid #AAA;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .table-container tbody tr:nth-child(even) {
+            background-color: #E2E2E2;
+        }
+
+        .table-container tbody tr:nth-child(odd) {
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="table-container">
+        <h3>PROGRAM ATTENDANCE REPORT - Group ID [<?php echo $event_id; ?>]</h3>
+        <h3>
+            <p style="color: blue;">Instructor(s): <?php echo strtoupper(htmlspecialchars($instructor_names)); ?></p>
+        </h3>
+        <table>
+            <tr>
+                <th>Provider:</th>
+                <td colspan="2">AVENUE INTERNATIONAL</td>
+                <th>Number of candidates:</th>
+                <td><?php echo count($participants); ?></td>
+                <th>Course Duration:</th>
+                <td><?php echo $instance_details['week']; ?> WEEKS - (
+                <?php echo $program_duration; ?> DAYS)</td>
+            </tr>
+            <tr>
+                <th>Course Title:</th>
+                <td colspan="6"><span style="color: #333; font-size: 0.8rem; font-weight: 600; font-family: 'Tajawal';"><?php echo $course_title_a; ?></span><br>
+                    <span style="color: #c70607; font-size: 0.7rem; font-weight: 500;"><?php echo $course_title; ?></span>
+                </td>
+            </tr>
+            <tr>
+                <th>Customer:</th>
+                <td colspan="6"><span style="color: #444; font-size: 0.7rem; font-weight: 600;"><?php echo $customer_name; ?></span></td>
+            <!-- <tr>
+                <th>Instructor(s):</th>
+                <td colspan="6"><?php //echo $instructor_names ? htmlspecialchars($instructor_names) : 'N/A'; ?></td>
+            </tr> -->
+
+            </tr>
+            <tr>
+                <th>Start Date</th>
+                <td><?php echo date('d-m-Y', strtotime($start_date)); ?></td>
+                <th>End Date</th>
+                <!-- Calculating the end Date-->
+               
+                <td><?php echo date('d-m-Y', strtotime($end_date)); ?></td>
+
+                <th>Venue</th>
+                <td colspan="2"><?php echo $instance_details['ven_name'] . ' / ' . $instance_details['ven_address']; ?></td>
+            </tr>
+            </tr>
+        </table>
+        <?php
+        // Generate a list of valid weekdays starting from the program start date
+        $weekdays = [];
+        $current_date = $start_date; // Start from the program start date
+        $total_weekdays = 0; // To track total weekdays
+
+        // Loop to collect weekdays until we reach the desired program duration
+        while ($total_weekdays < $program_duration) {
+            $day_of_week = date('N', strtotime($current_date)); // 1 for Monday, 7 for Sunday
+
+            // Only consider weekdays (Monday to Friday)
+            if ($day_of_week < 6) {
+                $weekdays[] = $current_date;
+                $total_weekdays++;
+            }
+
+            // Move to the next day
+            $current_date = date('Y-m-d', strtotime("+1 day", strtotime($current_date)));
+        }
+
+        // Now chunk the weekdays for the attendance table
+        $chunks = ceil(count($weekdays) / 5);
+        for ($chunk = 0; $chunk < $chunks; $chunk++) {
+            $start_index = $chunk * 5;
+            $end_index = min(($chunk + 1) * 5, count($weekdays));
+        ?>
+            <!--<br><img src="resources/logo.png" width="300" alt="">-->
+            <br>
+            <h4>Attendance (Days <?php echo $start_index + 1 . ' - ' . $end_index; ?>)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>S</th>
+                        <th>Trainee Name(s) <br><span style="font-size: 0.6rem; font-weight: 600; font-family: 'Tajawal';"><?php echo $course_title_a; ?></span><br>
+                            <span style="font-size: 0.6rem; font-weight: 500;"><?php echo $course_title; ?></span><br>
+                            <span style="color: #c70706; font-size: 0.7rem; font-weight: 500; font-family: 'Tajawal';"><?php echo $customer_name; ?></span>
+                        </th>
+                        <th>P. No</th>
+                        <?php for ($i = $start_index; $i < $end_index; $i++) { ?>
+                            <th>Day <?php echo $i + 1; ?> <br>
+                                <?php echo date('l', strtotime($weekdays[$i])); // This gets the full name of the day (e.g., Monday) 
+                                ?> - <?php echo date('d-m-Y', strtotime($weekdays[$i])); ?>
+                            </th>
+                        <?php } ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($participants as $index => $participant) { ?>
+                        <tr>
+                            <td><?php echo $index + 1; ?></td>
+                            <td><span style="color: #222; font-size: 0.8rem; font-weight: 600; font-family: 'Tajawal';"><?php echo $participant['full_name_a']; ?></span><br><span style="color: #222; font-size: 0.7rem; font-weight: 600; font-family: 'Tajawal';"><?php echo strtoupper($participant['full_name']); ?></span></td>
+                            <td style="color: #222; font-size: 0.7rem;"><?php echo $participant['payroll_no']; ?></td>
+
+                            <?php
+                            // For each participant, create a cell for each weekday
+                            for ($i = $start_index; $i < $end_index; $i++) {
+                            ?>
+                                <td>In: .......| .................<br><br>Out: .......| .................</td>
+                            <?php } ?>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+
+        <?php } ?>
+       
+        <!--<p>Trainer Signature: ........................................... - Center Signature: ........................................</p>-->
+    </div>
+<br><br>
+</body>
+</html>

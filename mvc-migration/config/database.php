@@ -20,7 +20,7 @@ return [
 
     'port' => '3306',
 
-    'database' => 'avenue-mvc-v1',
+    'database' => 'training_center',
 
     'username' => 'root',
 
