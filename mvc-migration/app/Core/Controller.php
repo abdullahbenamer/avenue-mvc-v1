@@ -1,115 +1,65 @@
 <?php
-
 declare(strict_types=1);
 
-/*
-|--------------------------------------------------------------------------
-| BASE CONTROLLER
-|--------------------------------------------------------------------------
-|
-| All application controllers will extend this class.
-|
-| Example:
-|
-| class HomeController extends Controller
-| {
-|     public function index(): void
-|     {
-|         $this->view('home.index');
-|     }
-| }
-|
-*/
-
+/** Base controller for rendering views and returning HTTP responses. */
 class Controller
 {
-    /**
-     * Load a view.
-     *
-     * Example:
-     *
-     * $this->view('home.index');
-     *
-     * Loads:
-     *
-     * app/Views/home/index.php
-     */
     protected function view(string $view, array $data = []): void
     {
-        /*
-        |--------------------------------------------------------------------------
-        | CONVERT DOT NOTATION TO FILE PATH
-        |--------------------------------------------------------------------------
-        |
-        | home.index
-        |
-        | becomes:
-        |
-        | home/index.php
-        |
-        */
+        $view = trim($view, '/');
 
-        $viewPath = str_replace('.', '/', $view);
-
-        $viewFile = APP_PATH . '/Views/' . $viewPath . '.php';
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CHECK IF VIEW EXISTS
-        |--------------------------------------------------------------------------
-        */
-
-        if (!file_exists($viewFile)) {
-            throw new RuntimeException(
-                "View not found: {$viewFile}"
-            );
+        if ($view === '' || str_contains($view, '..') || str_contains($view, '\\')) {
+            throw new InvalidArgumentException('Invalid view name.');
         }
 
+        $viewFile = APP_PATH . '/Views/' . str_replace('.', '/', $view) . '.php';
 
-        /*
-        |--------------------------------------------------------------------------
-        | MAKE DATA AVAILABLE TO THE VIEW
-        |--------------------------------------------------------------------------
-        |
-        | Example:
-        |
-        | $this->view('home.index', [
-        |     'title' => 'Dashboard'
-        | ]);
-        |
-        | Then inside the view:
-        |
-        | <?= $title ?>
-        |
-        */
+        if (!is_file($viewFile)) {
+            throw new RuntimeException('View not found: ' . $viewFile);
+        }
 
         extract($data, EXTR_SKIP);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | LOAD THE VIEW
-        |--------------------------------------------------------------------------
-        */
-
         require $viewFile;
     }
 
-
-    /**
-     * Redirect to another application route.
-     *
-     * Example:
-     *
-     * $this->redirect('/login');
-     */
-    protected function redirect(string $path): never
+    protected function redirect(string $path, int $statusCode = 302): never
     {
-        $path = '/' . ltrim($path, '/');
+        if (!in_array($statusCode, [301, 302, 303, 307, 308], true)) {
+            $statusCode = 302;
+        }
 
-        header('Location: ' . BASE_URL . $path);
+        if (preg_match('/^[a-z][a-z0-9+.-]*:\/\//i', $path)) {
+            throw new InvalidArgumentException('External redirects are not allowed.');
+        }
 
+        $location = rtrim(BASE_URL, '/') . '/' . ltrim($path, '/');
+        header('Location: ' . $location, true, $statusCode);
         exit;
+    }
+
+    protected function json(array $payload, int $statusCode = 200): void
+    {
+        http_response_code($statusCode);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(
+            $payload,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+        );
+    }
+
+    protected function abort(int $statusCode, string $message = ''): never
+    {
+        http_response_code($statusCode);
+        echo htmlspecialchars(
+            $message !== '' ? $message : (string) $statusCode,
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8'
+        );
+        exit;
+    }
+
+    protected function e(mixed $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }

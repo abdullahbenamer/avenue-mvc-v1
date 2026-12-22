@@ -1,57 +1,26 @@
 <?php
-
 declare(strict_types=1);
 
-/*
-|--------------------------------------------------------------------------
-| APPLICATION CORE
-|--------------------------------------------------------------------------
-|
-| The App class is responsible for starting the MVC application.
-|
-*/
-
+/** Application bootstrap and route dispatch. */
 class App
 {
-    /**
-     * Router instance.
-     */
     private Router $router;
 
-
-    /**
-     * Create the application.
-     */
     public function __construct()
     {
         $this->router = new Router();
     }
 
-
-    /**
-     * Start the application.
-     */
     public function run(): void
     {
-        /*
-        |--------------------------------------------------------------------------
-        | LOAD ROUTES
-        |--------------------------------------------------------------------------
-        |
-        | The routes file will use the $router variable to register routes.
-        |
-        */
+        $routesFile = ROUTES_PATH . '/web.php';
+
+        if (!is_file($routesFile)) {
+            throw new RuntimeException('Routes file not found: ' . $routesFile);
+        }
 
         $router = $this->router;
-
-        require ROUTES_PATH . '/web.php';
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | DISPATCH CURRENT REQUEST
-        |--------------------------------------------------------------------------
-        */
+        require $routesFile;
 
         $this->router->dispatch();
     }

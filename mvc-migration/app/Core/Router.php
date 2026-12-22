@@ -1,226 +1,138 @@
 <?php
-
 declare(strict_types=1);
 
-/*
-|--------------------------------------------------------------------------
-| ROUTER
-|--------------------------------------------------------------------------
-|
-| The Router stores application routes and matches the current request
-| to the correct controller and action.
-|
-*/
-
+/**
+ * Router with GET/POST/PUT/PATCH/DELETE and named path parameters.
+ * Example: $router->get('/courses/:id', 'CoursesController@show');
+ */
 class Router
 {
-    /**
-     * Registered GET routes.
-     */
-    private array $getRoutes = [];
+    private array $routes = [];
 
+    public function get(string $uri, string $action): void    { $this->add('GET', $uri, $action); }
+    public function post(string $uri, string $action): void   { $this->add('POST', $uri, $action); }
+    public function put(string $uri, string $action): void    { $this->add('PUT', $uri, $action); }
+    public function patch(string $uri, string $action): void  { $this->add('PATCH', $uri, $action); }
+    public function delete(string $uri, string $action): void { $this->add('DELETE', $uri, $action); }
 
-    /**
-     * Registered POST routes.
-     */
-    private array $postRoutes = [];
-
-
-    /**
-     * Register a GET route.
-     *
-     * Example:
-     * $router->get('/', 'HomeController@index');
-     */
-    public function get(string $uri, string $action): void
+    private function add(string $method, string $uri, string $action): void
     {
-        $this->getRoutes[$this->normalizeUri($uri)] = $action;
-    }
-
-
-    /**
-     * Register a POST route.
-     *
-     * Example:
-     * $router->post('/login', 'AuthController@login');
-     */
-    public function post(string $uri, string $action): void
-    {
-        $this->postRoutes[$this->normalizeUri($uri)] = $action;
-    }
-
-
-    /**
-     * Process the current request.
-     */
-    public function dispatch(): void
-    {
-        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-
-        $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
-
-        /*
-        |--------------------------------------------------------------------------
-        | REMOVE QUERY STRING
-        |--------------------------------------------------------------------------
-        |
-        | Example:
-        |
-        | /training-courses?page=2
-        |
-        | becomes:
-        |
-        | /training-courses
-        |
-        */
-
-        $path = parse_url($requestUri, PHP_URL_PATH) ?? '/';
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | REMOVE BASE URL
-        |--------------------------------------------------------------------------
-        |
-        | Local request:
-        |
-        | /avenue-mvc-v1/mvc-migration/public/training-courses
-        |
-        | becomes:
-        |
-        | /training-courses
-        |
-        */
-
-        $baseUrl = rtrim(BASE_URL, '/');
-
-        if ($baseUrl !== '' && str_starts_with($path, $baseUrl)) {
-            $path = substr($path, strlen($baseUrl));
+        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*@[A-Za-z_][A-Za-z0-9_]*$/', $action)) {
+            throw new InvalidArgumentException('Invalid route action.');
         }
 
+        $this->routes[] = [
+            'method' => $method,
+            'uri' => $this->normalizeUri($uri),
+            'action' => $action,
+        ];
+    }
 
-        $path = $this->normalizeUri($path);
+    public function dispatch(): void
+    {
+        $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $path = $this->normalizeUri($this->removeBasePath($requestPath));
+        $pathMatched = false;
 
+        foreach ($this->routes as $route) {
+            $parameters = $this->match($route['uri'], $path);
+            if ($parameters === null) {
+                continue;
+            }
 
-        /*
-        |--------------------------------------------------------------------------
-        | FIND MATCHING ROUTE
-        |--------------------------------------------------------------------------
-        */
+            $pathMatched = true;
+            if ($route['method'] !== $method) {
+                continue;
+            }
 
-        $routes = match ($method) {
-            'GET'   => $this->getRoutes,
-            'POST'  => $this->postRoutes,
-            default => [],
-        };
+            [$controllerName, $methodName] = explode('@', $route['action'], 2);
+            $controllerFile = APP_PATH . '/Controllers/' . $controllerName . '.php';
 
+            if (!is_file($controllerFile)) {
+                throw new RuntimeException('Controller file not found: ' . $controllerFile);
+            }
 
-        if (!isset($routes[$path])) {
-            $this->notFound();
+            require_once $controllerFile;
+
+            if (!class_exists($controllerName) ||
+                !is_subclass_of($controllerName, Controller::class)) {
+                throw new RuntimeException('Invalid controller class: ' . $controllerName);
+            }
+
+            $controller = new $controllerName();
+
+            if (!is_callable([$controller, $methodName]) || str_starts_with($methodName, '_')) {
+                throw new RuntimeException('Invalid controller action.');
+            }
+
+            $controller->{$methodName}(...array_values($parameters));
             return;
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | GET CONTROLLER AND METHOD
-        |--------------------------------------------------------------------------
-        |
-        | Example:
-        |
-        | HomeController@index
-        |
-        | becomes:
-        |
-        | Controller: HomeController
-        | Method: index
-        |
-        */
-
-        [$controllerName, $methodName] = explode(
-            '@',
-            $routes[$path],
-            2
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | LOAD CONTROLLER FILE
-        |--------------------------------------------------------------------------
-        */
-
-        $controllerFile =
-            APP_PATH . '/Controllers/' . $controllerName . '.php';
-
-
-        if (!file_exists($controllerFile)) {
-            throw new RuntimeException(
-                "Controller file not found: {$controllerFile}"
-            );
+        if ($pathMatched) {
+            http_response_code(405);
+            header('Allow: ' . $this->allowedMethodsFor($path));
+            echo '405 - Method Not Allowed';
+            return;
         }
 
-
-        require_once $controllerFile;
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CREATE CONTROLLER
-        |--------------------------------------------------------------------------
-        */
-
-        if (!class_exists($controllerName)) {
-            throw new RuntimeException(
-                "Controller class not found: {$controllerName}"
-            );
-        }
-
-        $controller = new $controllerName();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CALL CONTROLLER METHOD
-        |--------------------------------------------------------------------------
-        */
-
-        if (!method_exists($controller, $methodName)) {
-            throw new RuntimeException(
-                "Controller method not found: {$controllerName}@{$methodName}"
-            );
-        }
-
-        $controller->$methodName();
+        http_response_code(404);
+        echo '404 - Page Not Found';
     }
 
+    private function match(string $routeUri, string $requestPath): ?array
+    {
+        $names = [];
+        $pattern = preg_replace_callback(
+            '/\/:([A-Za-z_][A-Za-z0-9_]*)/',
+            static function (array $matches) use (&$names): string {
+                $names[] = $matches[1];
+                return '/([^/]+)';
+            },
+            $routeUri
+        );
 
-    /**
-     * Normalize a URI.
-     *
-     * Ensures:
-     *
-     * /training-courses/
-     *
-     * becomes:
-     *
-     * /training-courses
-     */
+        if (!preg_match('#^' . $pattern . '$#D', $requestPath, $matches)) {
+            return null;
+        }
+
+        array_shift($matches);
+        $parameters = [];
+
+        foreach ($names as $index => $name) {
+            $parameters[$name] = rawurldecode($matches[$index]);
+        }
+
+        return $parameters;
+    }
+
+    private function allowedMethodsFor(string $path): string
+    {
+        $methods = [];
+        foreach ($this->routes as $route) {
+            if ($this->match($route['uri'], $path) !== null) {
+                $methods[] = $route['method'];
+            }
+        }
+        return implode(', ', array_unique($methods));
+    }
+
+    private function removeBasePath(string $path): string
+    {
+        $basePath = rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?: '', '/');
+
+        if ($basePath !== '' &&
+            ($path === $basePath || str_starts_with($path, $basePath . '/'))) {
+            $path = substr($path, strlen($basePath));
+        }
+
+        return $path === '' ? '/' : $path;
+    }
+
     private function normalizeUri(string $uri): string
     {
         $uri = '/' . trim($uri, '/');
-
         return $uri === '/' ? '/' : rtrim($uri, '/');
-    }
-
-
-    /**
-     * Display a simple 404 response.
-     */
-    private function notFound(): void
-    {
-        http_response_code(404);
-
-        echo '<h1>404 - Page Not Found</h1>';
     }
 }
