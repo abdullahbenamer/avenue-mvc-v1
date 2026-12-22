@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 27, 2026 at 09:10 AM
+-- Generation Time: Dec 22, 2026 at 08:15 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -52,12 +52,50 @@ INSERT INTO `categories` (`category_id`, `category_name`, `category_name_ar`, `c
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `certificates`
+--
+
+CREATE TABLE `certificates` (
+  `certificate_id` int(11) NOT NULL,
+  `enrollment_id` int(11) NOT NULL,
+  `certificate_number` varchar(100) NOT NULL,
+  `certificate_title` varchar(255) DEFAULT NULL,
+  `certificate_title_ar` varchar(255) DEFAULT NULL,
+  `issue_date` date DEFAULT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'DRAFT',
+  `certificate_file` varchar(255) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `course_categories`
 --
 
 CREATE TABLE `course_categories` (
   `course_id` int(11) NOT NULL,
   `category_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `currencies`
+--
+
+CREATE TABLE `currencies` (
+  `currency_id` int(11) NOT NULL,
+  `currency_code` varchar(10) NOT NULL,
+  `currency_name` varchar(100) NOT NULL,
+  `currency_name_ar` varchar(100) DEFAULT NULL,
+  `currency_symbol` varchar(10) DEFAULT NULL,
+  `decimal_places` tinyint(4) NOT NULL DEFAULT 2,
+  `is_base_currency` tinyint(1) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -109,6 +147,29 @@ CREATE TABLE `customer_contacts` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `customer_payments`
+--
+
+CREATE TABLE `customer_payments` (
+  `payment_id` int(11) NOT NULL,
+  `customer_id` int(11) DEFAULT NULL,
+  `participant_id` int(11) DEFAULT NULL,
+  `receipt_number` varchar(100) NOT NULL,
+  `payment_date` date NOT NULL,
+  `amount` decimal(12,2) NOT NULL,
+  `currency_code` varchar(10) NOT NULL DEFAULT 'USD',
+  `payment_method` varchar(50) DEFAULT NULL,
+  `reference_number` varchar(100) DEFAULT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'RECEIVED',
+  `notes` text DEFAULT NULL,
+  `received_by` int(11) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `event_instructors`
 --
 
@@ -125,6 +186,77 @@ CREATE TABLE `event_instructors` (
   `created_by` int(11) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `exchange_rates`
+--
+
+CREATE TABLE `exchange_rates` (
+  `exchange_rate_id` int(11) NOT NULL,
+  `currency_id` int(11) NOT NULL,
+  `rate_date` date NOT NULL,
+  `rate_to_usd` decimal(18,8) NOT NULL,
+  `rate_source` varchar(100) DEFAULT NULL,
+  `notes` varchar(500) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `expenses`
+--
+
+CREATE TABLE `expenses` (
+  `expense_id` int(11) NOT NULL,
+  `expense_number` varchar(50) NOT NULL,
+  `expense_category_id` int(11) NOT NULL,
+  `expense_date` date NOT NULL,
+  `description` varchar(500) NOT NULL,
+  `amount` decimal(14,2) NOT NULL,
+  `currency_id` int(11) NOT NULL,
+  `exchange_rate_to_usd` decimal(18,8) NOT NULL DEFAULT 1.00000000,
+  `amount_usd` decimal(14,2) NOT NULL,
+  `payment_method` varchar(50) DEFAULT NULL,
+  `reference_number` varchar(100) DEFAULT NULL,
+  `paid_to` varchar(255) DEFAULT NULL,
+  `attachment_path` varchar(255) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `expense_categories`
+--
+
+CREATE TABLE `expense_categories` (
+  `expense_category_id` int(11) NOT NULL,
+  `category_name` varchar(150) NOT NULL,
+  `category_name_ar` varchar(150) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `income_categories`
+--
+
+CREATE TABLE `income_categories` (
+  `income_category_id` int(11) NOT NULL,
+  `category_name` varchar(150) NOT NULL,
+  `category_name_ar` varchar(150) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -260,6 +392,51 @@ CREATE TABLE `instructor_specializations` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `invoices`
+--
+
+CREATE TABLE `invoices` (
+  `invoice_id` int(11) NOT NULL,
+  `invoice_number` varchar(100) NOT NULL,
+  `group_id` int(11) DEFAULT NULL,
+  `enrollment_id` int(11) DEFAULT NULL,
+  `invoice_scope` enum('GROUP','PARTICIPANT') NOT NULL DEFAULT 'GROUP',
+  `invoice_date` date NOT NULL,
+  `due_date` date DEFAULT NULL,
+  `subtotal` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `discount_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `tax_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `total_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `currency_code` varchar(10) NOT NULL DEFAULT 'USD',
+  `status` varchar(30) NOT NULL DEFAULT 'DRAFT',
+  `notes` text DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `invoice_payments`
+--
+
+CREATE TABLE `invoice_payments` (
+  `payment_id` int(11) NOT NULL,
+  `invoice_id` int(11) NOT NULL,
+  `payment_date` date NOT NULL,
+  `amount` decimal(12,2) NOT NULL,
+  `currency_code` varchar(10) NOT NULL DEFAULT 'USD',
+  `payment_method` varchar(50) DEFAULT NULL,
+  `reference_number` varchar(100) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `received_by` int(11) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `orders`
 --
 
@@ -338,6 +515,32 @@ INSERT INTO `order_types` (`order_type_id`, `order_type_name`, `order_type_name_
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `other_income`
+--
+
+CREATE TABLE `other_income` (
+  `income_id` int(11) NOT NULL,
+  `income_number` varchar(50) NOT NULL,
+  `income_category_id` int(11) NOT NULL,
+  `income_date` date NOT NULL,
+  `description` varchar(500) NOT NULL,
+  `received_from` varchar(255) DEFAULT NULL,
+  `amount` decimal(14,2) NOT NULL,
+  `currency_id` int(11) NOT NULL,
+  `exchange_rate_to_usd` decimal(18,8) NOT NULL DEFAULT 1.00000000,
+  `amount_usd` decimal(14,2) NOT NULL,
+  `payment_method` varchar(50) DEFAULT NULL,
+  `reference_number` varchar(100) DEFAULT NULL,
+  `attachment_path` varchar(255) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `received_by` int(11) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `participants`
 --
 
@@ -377,6 +580,21 @@ CREATE TABLE `participant_enrollments` (
   `notes` text DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payment_allocations`
+--
+
+CREATE TABLE `payment_allocations` (
+  `allocation_id` int(11) NOT NULL,
+  `payment_id` int(11) NOT NULL,
+  `invoice_id` int(11) NOT NULL,
+  `allocated_amount` decimal(12,2) NOT NULL,
+  `allocated_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `notes` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -459,6 +677,33 @@ INSERT INTO `quotation_statuses` (`quotation_status_id`, `status_name`, `status_
 (5, 'REJECTED', 'مرفوض', 'REJECTED', 5, 1),
 (6, 'EXPIRED', 'منتهي الصلاحية', 'EXPIRED', 6, 1),
 (7, 'CANCELLED', 'ملغي', 'CANCELLED', 7, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `roles`
+--
+
+CREATE TABLE `roles` (
+  `role_id` int(11) NOT NULL,
+  `role_code` varchar(30) NOT NULL,
+  `role_name` varchar(100) NOT NULL,
+  `role_name_ar` varchar(100) DEFAULT NULL,
+  `description` varchar(500) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `roles`
+--
+
+INSERT INTO `roles` (`role_id`, `role_code`, `role_name`, `role_name_ar`, `description`, `is_active`, `created_at`) VALUES
+(1, 'ADMIN', 'Administrator', 'مدير النظام', NULL, 1, '2026-12-22 09:12:12'),
+(2, 'MANAGER', 'Manager', 'مدير', NULL, 1, '2026-12-22 09:12:12'),
+(3, 'ACCOUNTANT', 'Accountant', 'محاسب', NULL, 1, '2026-12-22 09:12:12'),
+(4, 'USER', 'User', 'مستخدم', NULL, 1, '2026-12-22 09:12:12'),
+(5, 'INSTRUCTOR', 'Instructor', 'مدرب', NULL, 1, '2026-12-22 09:12:12');
 
 -- --------------------------------------------------------
 
@@ -547,6 +792,51 @@ CREATE TABLE `training_groups` (
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `user_id` int(11) NOT NULL,
+  `role_id` int(11) NOT NULL,
+  `username` varchar(100) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `full_name` varchar(255) NOT NULL,
+  `full_name_ar` varchar(255) DEFAULT NULL,
+  `mobile` varchar(50) DEFAULT NULL,
+  `preferred_language` enum('en','ar') NOT NULL DEFAULT 'en',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `last_login_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `venues`
+--
+
+CREATE TABLE `venues` (
+  `venue_id` int(11) NOT NULL,
+  `venue_name` varchar(255) NOT NULL,
+  `venue_name_ar` varchar(255) DEFAULT NULL,
+  `venue_type` varchar(50) DEFAULT NULL,
+  `address` text DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `country` varchar(100) DEFAULT NULL,
+  `contact_person` varchar(255) DEFAULT NULL,
+  `telephone` varchar(50) DEFAULT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 --
 -- Indexes for dumped tables
 --
@@ -560,11 +850,26 @@ ALTER TABLE `categories`
   ADD UNIQUE KEY `uq_category_name` (`category_name`);
 
 --
+-- Indexes for table `certificates`
+--
+ALTER TABLE `certificates`
+  ADD PRIMARY KEY (`certificate_id`),
+  ADD UNIQUE KEY `uq_certificate_number` (`certificate_number`),
+  ADD UNIQUE KEY `uq_certificate_enrollment` (`enrollment_id`);
+
+--
 -- Indexes for table `course_categories`
 --
 ALTER TABLE `course_categories`
   ADD PRIMARY KEY (`course_id`,`category_id`),
   ADD KEY `fk_course_categories_category` (`category_id`);
+
+--
+-- Indexes for table `currencies`
+--
+ALTER TABLE `currencies`
+  ADD PRIMARY KEY (`currency_id`),
+  ADD UNIQUE KEY `uq_currency_code` (`currency_code`);
 
 --
 -- Indexes for table `customers`
@@ -581,6 +886,15 @@ ALTER TABLE `customer_contacts`
   ADD KEY `fk_customer_contacts_customer` (`customer_id`);
 
 --
+-- Indexes for table `customer_payments`
+--
+ALTER TABLE `customer_payments`
+  ADD PRIMARY KEY (`payment_id`),
+  ADD UNIQUE KEY `uq_receipt_number` (`receipt_number`),
+  ADD KEY `fk_customer_payments_customer` (`customer_id`),
+  ADD KEY `fk_customer_payments_participant` (`participant_id`);
+
+--
 -- Indexes for table `event_instructors`
 --
 ALTER TABLE `event_instructors`
@@ -588,6 +902,37 @@ ALTER TABLE `event_instructors`
   ADD UNIQUE KEY `uq_event_instructor` (`event_id`,`instructor_id`),
   ADD KEY `idx_event_instructors_event` (`event_id`),
   ADD KEY `idx_event_instructors_instructor` (`instructor_id`);
+
+--
+-- Indexes for table `exchange_rates`
+--
+ALTER TABLE `exchange_rates`
+  ADD PRIMARY KEY (`exchange_rate_id`),
+  ADD UNIQUE KEY `uq_currency_rate_date` (`currency_id`,`rate_date`);
+
+--
+-- Indexes for table `expenses`
+--
+ALTER TABLE `expenses`
+  ADD PRIMARY KEY (`expense_id`),
+  ADD UNIQUE KEY `uq_expense_number` (`expense_number`),
+  ADD KEY `idx_expenses_date` (`expense_date`),
+  ADD KEY `idx_expenses_category` (`expense_category_id`),
+  ADD KEY `idx_expenses_currency` (`currency_id`);
+
+--
+-- Indexes for table `expense_categories`
+--
+ALTER TABLE `expense_categories`
+  ADD PRIMARY KEY (`expense_category_id`),
+  ADD UNIQUE KEY `uq_expense_category_name` (`category_name`);
+
+--
+-- Indexes for table `income_categories`
+--
+ALTER TABLE `income_categories`
+  ADD PRIMARY KEY (`income_category_id`),
+  ADD UNIQUE KEY `uq_income_category_name` (`category_name`);
 
 --
 -- Indexes for table `instructors`
@@ -641,6 +986,23 @@ ALTER TABLE `instructor_specializations`
   ADD KEY `fk_instructor_specializations_specialization` (`specialization_id`);
 
 --
+-- Indexes for table `invoices`
+--
+ALTER TABLE `invoices`
+  ADD PRIMARY KEY (`invoice_id`),
+  ADD UNIQUE KEY `uq_invoice_number` (`invoice_number`),
+  ADD UNIQUE KEY `uq_invoice_group` (`group_id`),
+  ADD UNIQUE KEY `uq_invoice_enrollment` (`enrollment_id`),
+  ADD KEY `idx_invoices_enrollment` (`enrollment_id`);
+
+--
+-- Indexes for table `invoice_payments`
+--
+ALTER TABLE `invoice_payments`
+  ADD PRIMARY KEY (`payment_id`),
+  ADD KEY `fk_invoice_payments_invoice` (`invoice_id`);
+
+--
 -- Indexes for table `orders`
 --
 ALTER TABLE `orders`
@@ -667,6 +1029,16 @@ ALTER TABLE `order_types`
   ADD UNIQUE KEY `uq_order_type_code` (`type_code`);
 
 --
+-- Indexes for table `other_income`
+--
+ALTER TABLE `other_income`
+  ADD PRIMARY KEY (`income_id`),
+  ADD UNIQUE KEY `uq_income_number` (`income_number`),
+  ADD KEY `idx_other_income_date` (`income_date`),
+  ADD KEY `idx_other_income_category` (`income_category_id`),
+  ADD KEY `idx_other_income_currency` (`currency_id`);
+
+--
 -- Indexes for table `participants`
 --
 ALTER TABLE `participants`
@@ -681,6 +1053,14 @@ ALTER TABLE `participant_enrollments`
   ADD UNIQUE KEY `uq_participant_group` (`participant_id`,`group_id`),
   ADD KEY `idx_enrollment_participant` (`participant_id`),
   ADD KEY `idx_enrollment_group` (`group_id`);
+
+--
+-- Indexes for table `payment_allocations`
+--
+ALTER TABLE `payment_allocations`
+  ADD PRIMARY KEY (`allocation_id`),
+  ADD UNIQUE KEY `uq_payment_invoice` (`payment_id`,`invoice_id`),
+  ADD KEY `idx_allocation_invoice` (`invoice_id`);
 
 --
 -- Indexes for table `quotations`
@@ -717,6 +1097,13 @@ ALTER TABLE `quotation_statuses`
   ADD UNIQUE KEY `uq_quotation_status_code` (`status_code`);
 
 --
+-- Indexes for table `roles`
+--
+ALTER TABLE `roles`
+  ADD PRIMARY KEY (`role_id`),
+  ADD UNIQUE KEY `uq_roles_code` (`role_code`);
+
+--
 -- Indexes for table `specializations`
 --
 ALTER TABLE `specializations`
@@ -736,7 +1123,8 @@ ALTER TABLE `training_events`
   ADD PRIMARY KEY (`event_id`),
   ADD UNIQUE KEY `uq_training_event_number` (`event_number`),
   ADD KEY `idx_events_quotation_course` (`quotation_course_id`),
-  ADD KEY `idx_events_dates` (`start_date`,`end_date`);
+  ADD KEY `idx_events_dates` (`start_date`,`end_date`),
+  ADD KEY `idx_training_events_venue` (`venue_id`);
 
 --
 -- Indexes for table `training_groups`
@@ -749,6 +1137,22 @@ ALTER TABLE `training_groups`
   ADD KEY `idx_groups_customer` (`customer_id`);
 
 --
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `uq_users_username` (`username`),
+  ADD UNIQUE KEY `uq_users_email` (`email`),
+  ADD KEY `idx_users_role` (`role_id`);
+
+--
+-- Indexes for table `venues`
+--
+ALTER TABLE `venues`
+  ADD PRIMARY KEY (`venue_id`),
+  ADD KEY `idx_venues_name` (`venue_name`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -757,6 +1161,18 @@ ALTER TABLE `training_groups`
 --
 ALTER TABLE `categories`
   MODIFY `category_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- AUTO_INCREMENT for table `certificates`
+--
+ALTER TABLE `certificates`
+  MODIFY `certificate_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `currencies`
+--
+ALTER TABLE `currencies`
+  MODIFY `currency_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `customers`
@@ -771,10 +1187,40 @@ ALTER TABLE `customer_contacts`
   MODIFY `contact_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `customer_payments`
+--
+ALTER TABLE `customer_payments`
+  MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `event_instructors`
 --
 ALTER TABLE `event_instructors`
   MODIFY `event_instructor_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `exchange_rates`
+--
+ALTER TABLE `exchange_rates`
+  MODIFY `exchange_rate_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `expenses`
+--
+ALTER TABLE `expenses`
+  MODIFY `expense_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `expense_categories`
+--
+ALTER TABLE `expense_categories`
+  MODIFY `expense_category_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `income_categories`
+--
+ALTER TABLE `income_categories`
+  MODIFY `income_category_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `instructors`
@@ -807,6 +1253,18 @@ ALTER TABLE `instructor_qualifications`
   MODIFY `instructor_qualification_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `invoices`
+--
+ALTER TABLE `invoices`
+  MODIFY `invoice_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `invoice_payments`
+--
+ALTER TABLE `invoice_payments`
+  MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
@@ -825,6 +1283,12 @@ ALTER TABLE `order_types`
   MODIFY `order_type_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
+-- AUTO_INCREMENT for table `other_income`
+--
+ALTER TABLE `other_income`
+  MODIFY `income_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `participants`
 --
 ALTER TABLE `participants`
@@ -835,6 +1299,12 @@ ALTER TABLE `participants`
 --
 ALTER TABLE `participant_enrollments`
   MODIFY `enrollment_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `payment_allocations`
+--
+ALTER TABLE `payment_allocations`
+  MODIFY `allocation_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `quotations`
@@ -861,6 +1331,12 @@ ALTER TABLE `quotation_statuses`
   MODIFY `quotation_status_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
+-- AUTO_INCREMENT for table `roles`
+--
+ALTER TABLE `roles`
+  MODIFY `role_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
 -- AUTO_INCREMENT for table `specializations`
 --
 ALTER TABLE `specializations`
@@ -885,8 +1361,26 @@ ALTER TABLE `training_groups`
   MODIFY `group_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `venues`
+--
+ALTER TABLE `venues`
+  MODIFY `venue_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- Constraints for dumped tables
 --
+
+--
+-- Constraints for table `certificates`
+--
+ALTER TABLE `certificates`
+  ADD CONSTRAINT `fk_certificates_enrollment` FOREIGN KEY (`enrollment_id`) REFERENCES `participant_enrollments` (`enrollment_id`);
 
 --
 -- Constraints for table `course_categories`
@@ -902,11 +1396,31 @@ ALTER TABLE `customer_contacts`
   ADD CONSTRAINT `fk_customer_contacts_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`) ON DELETE CASCADE;
 
 --
+-- Constraints for table `customer_payments`
+--
+ALTER TABLE `customer_payments`
+  ADD CONSTRAINT `fk_customer_payments_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),
+  ADD CONSTRAINT `fk_customer_payments_participant` FOREIGN KEY (`participant_id`) REFERENCES `participants` (`participant_id`);
+
+--
 -- Constraints for table `event_instructors`
 --
 ALTER TABLE `event_instructors`
   ADD CONSTRAINT `fk_event_instructors_event` FOREIGN KEY (`event_id`) REFERENCES `training_events` (`event_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_event_instructors_instructor` FOREIGN KEY (`instructor_id`) REFERENCES `instructors` (`instructor_id`);
+
+--
+-- Constraints for table `exchange_rates`
+--
+ALTER TABLE `exchange_rates`
+  ADD CONSTRAINT `fk_exchange_rates_currency` FOREIGN KEY (`currency_id`) REFERENCES `currencies` (`currency_id`);
+
+--
+-- Constraints for table `expenses`
+--
+ALTER TABLE `expenses`
+  ADD CONSTRAINT `fk_expenses_category` FOREIGN KEY (`expense_category_id`) REFERENCES `expense_categories` (`expense_category_id`),
+  ADD CONSTRAINT `fk_expenses_currency` FOREIGN KEY (`currency_id`) REFERENCES `currencies` (`currency_id`);
 
 --
 -- Constraints for table `instructor_agreements`
@@ -947,6 +1461,19 @@ ALTER TABLE `instructor_specializations`
   ADD CONSTRAINT `fk_instructor_specializations_specialization` FOREIGN KEY (`specialization_id`) REFERENCES `specializations` (`specialization_id`);
 
 --
+-- Constraints for table `invoices`
+--
+ALTER TABLE `invoices`
+  ADD CONSTRAINT `fk_invoices_enrollment` FOREIGN KEY (`enrollment_id`) REFERENCES `participant_enrollments` (`enrollment_id`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_invoices_group` FOREIGN KEY (`group_id`) REFERENCES `training_groups` (`group_id`);
+
+--
+-- Constraints for table `invoice_payments`
+--
+ALTER TABLE `invoice_payments`
+  ADD CONSTRAINT `fk_invoice_payments_invoice` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`invoice_id`);
+
+--
 -- Constraints for table `orders`
 --
 ALTER TABLE `orders`
@@ -956,11 +1483,25 @@ ALTER TABLE `orders`
   ADD CONSTRAINT `fk_orders_type` FOREIGN KEY (`order_type_id`) REFERENCES `order_types` (`order_type_id`);
 
 --
+-- Constraints for table `other_income`
+--
+ALTER TABLE `other_income`
+  ADD CONSTRAINT `fk_other_income_category` FOREIGN KEY (`income_category_id`) REFERENCES `income_categories` (`income_category_id`),
+  ADD CONSTRAINT `fk_other_income_currency` FOREIGN KEY (`currency_id`) REFERENCES `currencies` (`currency_id`);
+
+--
 -- Constraints for table `participant_enrollments`
 --
 ALTER TABLE `participant_enrollments`
   ADD CONSTRAINT `fk_enrollment_group` FOREIGN KEY (`group_id`) REFERENCES `training_groups` (`group_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_enrollment_participant` FOREIGN KEY (`participant_id`) REFERENCES `participants` (`participant_id`);
+
+--
+-- Constraints for table `payment_allocations`
+--
+ALTER TABLE `payment_allocations`
+  ADD CONSTRAINT `fk_allocations_invoice` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`invoice_id`),
+  ADD CONSTRAINT `fk_allocations_payment` FOREIGN KEY (`payment_id`) REFERENCES `customer_payments` (`payment_id`);
 
 --
 -- Constraints for table `quotations`
@@ -988,7 +1529,8 @@ ALTER TABLE `quotation_documents`
 -- Constraints for table `training_events`
 --
 ALTER TABLE `training_events`
-  ADD CONSTRAINT `fk_training_events_quotation_course` FOREIGN KEY (`quotation_course_id`) REFERENCES `quotation_courses` (`quotation_course_id`);
+  ADD CONSTRAINT `fk_training_events_quotation_course` FOREIGN KEY (`quotation_course_id`) REFERENCES `quotation_courses` (`quotation_course_id`),
+  ADD CONSTRAINT `fk_training_events_venue` FOREIGN KEY (`venue_id`) REFERENCES `venues` (`venue_id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `training_groups`
@@ -996,6 +1538,12 @@ ALTER TABLE `training_events`
 ALTER TABLE `training_groups`
   ADD CONSTRAINT `fk_training_groups_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),
   ADD CONSTRAINT `fk_training_groups_event` FOREIGN KEY (`event_id`) REFERENCES `training_events` (`event_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `users`
+--
+ALTER TABLE `users`
+  ADD CONSTRAINT `fk_users_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
