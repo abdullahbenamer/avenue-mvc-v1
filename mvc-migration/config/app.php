@@ -38,7 +38,7 @@ define('STORAGE_PATH', ROOT_PATH . '/storage');
 |--------------------------------------------------------------------------
 */
 
-define('APP_NAME', 'BRIGHT TRAINING CENTER');
+define('APP_NAME', 'SAMPLE TRAINING CENTER');
 
 define('APP_ENV', 'local');
 
